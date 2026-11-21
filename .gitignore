@@ -1,3 +1,5 @@
 result
+# Runtime credentials must never enter a flake source/Nix store.
+secrets/
 .opencode/specs/
 AGENTS.md

@@ -77,6 +77,7 @@
 
       vars = {
         user = "miguel";
+        sshKeyFiles = [ ./keys/miguel.pub ];
       };
 
       nixExperimentalFeatures = {
@@ -134,6 +135,10 @@
         };
       };
 
+      asusLaptopHost = {
+        hostName = "asus-laptop";
+      };
+
       vmShellHost = {
         hostName = "vm-shell";
       };
@@ -171,6 +176,19 @@
     in {
       # NixOS configurations
       nixosConfigurations = {
+        "miguel@asus-laptop" = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit system inputs vars;
+            host = asusLaptopHost;
+          };
+          modules = [
+            nixExperimentalFeatures
+            ./hosts/asus-laptop/default.nix
+            { nixpkgs.pkgs = pkgs; }
+          ];
+        };
+
         "miguel@nitro" = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {

@@ -10,6 +10,7 @@ My NixOS and Home Manager configuration.
 | Nitro | NixOS + Home Manager; NVIDIA/AMD laptop |
 | Yoga | Standalone Home Manager on Linux |
 | vm-shell | Standalone Home Manager for shell-focused Linux VMs |
+| asus-laptop | Minimal headless NixOS server; ASUS X551CA, UEFI, 1 TB HDD |
 
 ## Apply changes
 
@@ -46,7 +47,8 @@ opencode-personal auth login --provider opencode-go
 opencode-personal auth login --provider opencode
 ```
 
-Keep credentials out of the repository. SSH, VPN, and Orca pairing are configured separately.
+Keep credentials out of the repository. The asus-laptop SSH public key is managed
+here; passwords, private keys, VPN credentials and Orca pairing remain external.
 
 ## Layout
 
