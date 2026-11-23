@@ -21,14 +21,17 @@ let
 
   sharedAssets = ../../../agent-prompts;
   resolveRole = name:
-    let source = sharedAssets + "/agents/${name}.md";
+    let
+      piSource = ./agents + "/${name}.md";
+      source = if builtins.pathExists piSource then piSource else sharedAssets + "/agents/${name}.md";
     in if !builtins.pathExists source then
       throw "Pi role '${name}' is missing from agent-prompts/agents."
     else builtins.seq (builtins.readFile source) source;
 
   resolveSkill = name:
     let
-      selected = sharedAssets + "/skills/${name}";
+      piSelected = ./skills + "/${name}";
+      selected = if builtins.pathExists piSelected then piSelected else sharedAssets + "/skills/${name}";
       skillFile = selected + "/SKILL.md";
     in if !builtins.pathExists selected then
       throw "Pi shared skill '${name}' is missing."
@@ -126,7 +129,17 @@ let
         recursive = true;
         force = true;
       };
-    }) [ "coordinator" "merge" "open-pr" "rebase" "workmux" "worktree" ]
+    }) [ "merge" "open-pr" "rebase" "worktree" ]
+    # Pi-side overrides (reporting + role dispatch rules) replace upstream coordinator/workmux.
+    ++ map (skill: {
+      name = "pi-${profile}.skill.workmux-${skill}";
+      value = {
+        source = resolveSkill skill;
+        target = "${root}/skills/${skill}";
+        recursive = true;
+        force = true;
+      };
+    }) [ "coordinator" "workmux" ]
     ++ [{
       # workmux status tracking; no-op outside a workmux pane.
       name = "pi-${profile}.extension.workmux-status";
@@ -141,6 +154,14 @@ let
         force = true;
       };
     }]
+    ++ lib.optional extensions.inbox {
+      name = "pi-${profile}.extension.inbox";
+      value = {
+        source = ./extensions/inbox.js;
+        target = "${root}/extensions/inbox.js";
+        force = true;
+      };
+    }
     ++ lib.optional extensions.primaryRole {
       name = "pi-${profile}.extension.primary-role";
       value = {

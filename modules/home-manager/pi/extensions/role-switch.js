@@ -26,7 +26,6 @@ const DEFAULT_ROLE_COLORS = Object.freeze({
   investigate: "#64b5f6",
   reviewer: PALETTE.red,
   verifier: PALETTE.teal,
-  "spec-writer": PALETTE.purple,
   general: PALETTE.gray,
   worker: PALETTE.yellow,
   browser: "#42a5f5",
@@ -169,14 +168,36 @@ export default function (pi) {
         return entry.data.role;
       }
     }
-    return DEFAULT_ROLE;
+    return undefined;
   }
 
   async function restoreRole(ctx) {
     const savedRole = persistedRole(ctx);
+    if (savedRole === undefined) {
+      const requested = process.env.PI_ROLE?.trim();
+      if (requested) {
+        let valid = false;
+        try {
+          valid = (await availableRoles()).includes(requested);
+          if (valid) await rolePrompt(requested);
+        } catch {
+          valid = false;
+        }
+        if (valid) {
+          role = requested;
+          await applyRoleModel(role, ctx);
+          pi.appendEntry(ENTRY_TYPE, { role });
+        } else {
+          role = DEFAULT_ROLE;
+          ctx.ui.notify(`PI_ROLE '${requested}' is not an available role; using '${DEFAULT_ROLE}'.`, "error");
+        }
+        await updateRoleStatus(ctx);
+        return;
+      }
+    }
     try {
       const roles = await availableRoles();
-      role = roles.includes(savedRole) ? savedRole : DEFAULT_ROLE;
+      role = savedRole && roles.includes(savedRole) ? savedRole : DEFAULT_ROLE;
       await rolePrompt(role);
     } catch {
       role = DEFAULT_ROLE;

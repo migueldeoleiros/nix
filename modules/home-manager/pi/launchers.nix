@@ -52,6 +52,11 @@ let
       { key = "@PI_LAUNCH@"; value = piLaunch; }
     ];
   };
+  piSend = pkgs.writeShellApplication {
+    name = "pi-send";
+    runtimeInputs = [ pkgs.coreutils pkgs.tmux pkgs.jq ];
+    text = builtins.readFile ./scripts/pi-send.sh;
+  };
 in {
-  home.packages = lib.optional (!singleProfile) profileSelector ++ map launcher cfg.enabledProfiles;
+  home.packages = [ piSend ] ++ lib.optional (!singleProfile) profileSelector ++ map launcher cfg.enabledProfiles;
 }

@@ -7,7 +7,6 @@
   investigate = "#64b5f6";
   reviewer = "#e57373";
   verifier = "#4db6ac";
-  "spec-writer" = "#ba68c8";
   general = "#90a4ae";
   worker = "#ffd54f";
   browser = "#42a5f5";

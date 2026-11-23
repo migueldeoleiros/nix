@@ -12,7 +12,12 @@ buildNpmPackage rec {
   };
 
   # Publish parent-owned lifecycle events consumed by Orca's Pi status hook.
-  patches = [ ./patches/pi-interactive-subagents-orca-lifecycle.patch ];
+  # Liveness: refuse sends to dead/shell-only panes, fail polling when the pane
+  # is gone, and emit suba:activity for workmux-status.
+  patches = [
+    ./patches/pi-interactive-subagents-orca-lifecycle.patch
+    ./patches/pi-interactive-subagents-liveness.patch
+  ];
 
   npmDepsHash = "sha256-MOaEVe8aXnwbUWEvPfF4NcD+6X+TZrfLhp4lPBqoYT8=";
   dontNpmBuild = true;

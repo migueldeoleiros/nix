@@ -5,4 +5,5 @@
   primaryRole = true;
   commandAliases = true;
   subagents = true;
+  inbox = true;
 }

@@ -1,0 +1,174 @@
+diff -ruN a/pi-extension/subagents/index.ts b/pi-extension/subagents/index.ts
+--- a/pi-extension/subagents/index.ts	2026-11-23 11:11:52.616139926 +0100
++++ b/pi-extension/subagents/index.ts	2026-11-23 11:12:28.371010167 +0100
+@@ -703,8 +703,16 @@
+   for (const running of children) finishRunningSubagent(running, "aborted");
+ }
+ 
++// Consumed by workmux-status.ts: keeps the window "working" while children run.
++function emitSubagentActivity(): void {
++  try {
++    latestPi?.events?.emit?.("suba:activity", { activeCount: runningSubagents.size });
++  } catch {}
++}
++
+ function trackRunningSubagent(running: RunningSubagent): void {
+   runningSubagents.set(running.id, running);
++  emitSubagentActivity();
+   emitSubagentLifecycle(running, "started");
+ }
+ 
+@@ -713,6 +721,7 @@
+   // must not retire another registration or emit a second completion.
+   if (runningSubagents.get(running.id) !== running) return;
+   runningSubagents.delete(running.id);
++  emitSubagentActivity();
+   emitSubagentLifecycle(running, status);
+ }
+ 
+@@ -1068,7 +1077,7 @@
+ function steerSubagent(
+   running: RunningSubagent,
+   message: string,
+-  send: (surface: string, command: string) => void = sendCommand,
++  send: (surface: string, command: string) => void = (s, c) => sendCommand(s, c, { requireAgent: true }),
+ ): { ok: true } | { error: string } {
+   const flattened = message.replace(/\s*\n\s*/g, " ").trim();
+   try {
+@@ -1085,7 +1094,7 @@
+ 
+ function handleSubagentSteer(
+   params: { name?: string; message?: string },
+-  send: (surface: string, command: string) => void = sendCommand,
++  send: (surface: string, command: string) => void = (s, c) => sendCommand(s, c, { requireAgent: true }),
+ ) {
+   const message = params.message?.trim();
+   if (!message) {
+@@ -1711,6 +1720,8 @@
+ 
+ export default function subagentsExtension(pi: ExtensionAPI) {
+   latestPi = pi;
++  // Let late subscribers (workmux-status) learn the current child count.
++  pi.events?.on?.("suba:activity:request", () => emitSubagentActivity());
+   // Capture the UI context for widget updates
+   pi.on("session_start", (_event, ctx) => {
+     latestCtx = ctx;
+@@ -1746,6 +1757,7 @@
+       agent.abortController?.abort();
+     }
+     runningSubagents.clear();
++    emitSubagentActivity();
+   });
+ 
+   // The spawning tools are always registered here. Whether a child process can
+diff -ruN a/pi-extension/subagents/tmux.ts b/pi-extension/subagents/tmux.ts
+--- a/pi-extension/subagents/tmux.ts	2026-11-23 11:11:52.609228125 +0100
++++ b/pi-extension/subagents/tmux.ts	2026-11-23 11:13:02.427524581 +0100
+@@ -158,8 +158,53 @@
+  * Typed literally (`-l`) so special characters are not interpreted as keys,
+  * then submitted with Enter.
+  */
+-export function sendCommand(surface: string, command: string): void {
++const SHELL_COMMANDS = new Set(["bash", "zsh", "sh", "fish", "dash", "ash", "ksh", "tcsh", "csh", "nu", "elvish", "xonsh"]);
++
++/** Pane liveness via tmux. Returns null when the pane no longer exists. */
++export function getPaneState(surface: string): { dead: boolean; command: string } | null {
++  try {
++    const out = execFileSync(
++      "tmux",
++      ["display-message", "-p", "-t", surface, "#{pane_dead} #{pane_current_command}"],
++      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
++    ).trim();
++    if (!/^[01] /.test(out)) return null; // missing pane prints a blank line with rc 0
++    const [dead, ...rest] = out.split(" ");
++    return { dead: dead === "1", command: rest.join(" ") };
++  } catch {
++    return null;
++  }
++}
++
++async function getPaneStateAsync(surface: string): Promise<{ dead: boolean; command: string } | null> {
++  try {
++    const { stdout } = await execFileAsync(
++      "tmux",
++      ["display-message", "-p", "-t", surface, "#{pane_dead} #{pane_current_command}"],
++      { encoding: "utf8" },
++    );
++    const out = stdout.trim();
++    if (!/^[01] /.test(out)) return null;
++    const [dead, ...rest] = out.split(" ");
++    return { dead: dead === "1", command: rest.join(" ") };
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * Send a command string to a pane and execute it.
++ * Refuses (throws) if the pane is gone or dead. With `requireAgent`, also
++ * refuses when the foreground process is a bare shell (agent already exited).
++ */
++export function sendCommand(surface: string, command: string, options?: { requireAgent?: boolean }): void {
+   requireTmux();
++  const state = getPaneState(surface);
++  if (!state) throw new Error(`tmux pane ${surface} no longer exists`);
++  if (state.dead) throw new Error(`tmux pane ${surface} is dead`);
++  if (options?.requireAgent && SHELL_COMMANDS.has(state.command)) {
++    throw new Error(`tmux pane ${surface} is running only a shell (${state.command}); the subagent is no longer running`);
++  }
+   execFileSync("tmux", ["send-keys", "-t", surface, "-l", command], { encoding: "utf8" });
+   execFileSync("tmux", ["send-keys", "-t", surface, "Enter"], { encoding: "utf8" });
+ }
+@@ -234,8 +279,14 @@
+  */
+ export function closeSurface(surface: string): void {
+   requireTmux();
+-  execFileSync("tmux", ["kill-pane", "-t", surface], { encoding: "utf8" });
+-  rebalanceSurfaces();
++  try {
++    execFileSync("tmux", ["kill-pane", "-t", surface], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
++  } catch {
++    // Pane already gone.
++  }
++  try {
++    rebalanceSurfaces();
++  } catch {}
+ }
+ 
+ // ── Exit polling ──
+@@ -271,6 +322,14 @@
+ 
+ export const __pollForExitTest__ = { interpretExitSidecar };
+ 
++function paneGoneResult(_sessionFile: string | undefined, how: "dead" | "gone"): PollResult {
++  return {
++    reason: "error",
++    exitCode: 1,
++    errorMessage: `Subagent tmux pane ${how === "dead" ? "died" : "disappeared"} before reporting completion.`,
++  };
++}
++
+ /**
+  * Poll until the subagent exits. Checks for a `.exit` sidecar file first
+  * (written by the error path), falling back to the terminal sentinel for
+@@ -321,6 +380,10 @@
+       if (match) {
+         return { reason: "sentinel", exitCode: parseInt(match[1], 10) };
+       }
++      const state = await getPaneStateAsync(surface);
++      if (!state || state.dead) {
++        return paneGoneResult(options.sessionFile, state ? "dead" : "gone");
++      }
+     } catch {
+       // Surface may have been destroyed — check if .exit file appeared in the meantime
+       if (options.sessionFile) {
+@@ -333,6 +396,9 @@
+           }
+         } catch {}
+       }
++      if (!(await getPaneStateAsync(surface))) {
++        return paneGoneResult(options.sessionFile, "gone");
++      }
+     }
+ 
+     const elapsed = Math.floor((Date.now() - start) / 1000);

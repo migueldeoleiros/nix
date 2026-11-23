@@ -3,11 +3,11 @@ let
     "browser-devtools-investigation" "code-review" "codegraph-context7" "credential-handling" "debugging"
     "engram-memory" "exploration-deep-dive" "frontend-visual-verification" "grilling" "java"
     "orca-workspace-checkpoints" "plan-review" "pr-review" "react" "skill-maintenance"
-    "tech-test-review" "verification"
+    "pi-send" "spec-writing" "tech-test-review" "verification"
   ];
   commonRoles = [
     "quick" "assistant" "build" "plan" "investigate" "reviewer" "verifier"
-    "spec-writer" "general" "worker" "browser"
+    "general" "worker" "browser"
   ];
   commonProfile = {
     skills = commonSkills;
@@ -33,7 +33,6 @@ in {
       investigate = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
       reviewer = { provider = "merlin"; modelId = "gpt-6.2-sol"; thinkingLevel = "high"; };
       verifier = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      "spec-writer" = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
       general = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
       worker = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "medium"; };
       browser = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
@@ -50,7 +49,6 @@ in {
       investigate = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
       reviewer = { provider = "openai-codex"; modelId = "gpt-6.2-sol"; thinkingLevel = "low"; };
       verifier = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
-      "spec-writer" = { provider = "openai-codex"; modelId = "gpt-6-luna"; thinkingLevel = "medium"; };
       general = { provider = "miguelllm"; modelId = "claude-sonnet-5-5"; thinkingLevel = "low"; };
       worker = { provider = "miguelllm"; modelId = "claude-sonnet-5-5"; thinkingLevel = "low"; };
       browser = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
@@ -67,7 +65,6 @@ in {
       investigate = { provider = "github-copilot"; modelId = "claude-haiku-5.5"; thinkingLevel = "low"; };
       reviewer = { provider = "github-copilot"; modelId = "claude-sonnet-5.5"; thinkingLevel = "medium"; };
       verifier = { provider = "github-copilot"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      "spec-writer" = { provider = "github-copilot"; modelId = "gpt-6-luna"; thinkingLevel = "low"; };
       general = { provider = "github-copilot"; modelId = "claude-haiku-5.5"; thinkingLevel = "low"; };
       # Keep implementation on Sol and independent review on Sonnet.
       worker = { provider = "github-copilot"; modelId = "gpt-6.1-sol"; thinkingLevel = "medium"; };
