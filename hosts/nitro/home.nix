@@ -24,7 +24,9 @@
       import ../../modules/home-manager/dev/rust ++
       import ../../modules/home-manager/dev/nodejs ++
       import ../../modules/home-manager/dev/java ++
-      import ../../modules/home-manager/pi
+      import ../../modules/home-manager/pi ++
+      import ../../modules/home-manager/workmux ++
+      import ../../modules/home-manager/browser-hub
    );
 
   miguel.agentSecrets.enable = true;

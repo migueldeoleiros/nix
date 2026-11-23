@@ -1,4 +1,4 @@
-{ inputs, lib, pkgs, system, ... }:
+{ inputs, lib, pkgs, system, vars, ... }:
 
 {
   imports = [
@@ -10,6 +10,7 @@
   #   import ../../modules/nixos/vm ++
       import ../../modules/nixos/syncthing ++
       import ../../modules/nixos/docker ++
+      import ../../modules/nixos/podman ++
       import ../../modules/nixos/flatpak ++
       import ../../modules/nixos/gnupg ++
       import ../../modules/nixos/kdeconnect ++
@@ -20,6 +21,19 @@
 
   services.gnome.gnome-keyring.enable = true;
   services.netbird.enable = true;
+
+  # SSH with password login (phone has no key yet). Switch to key-only once it does.
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      PermitRootLogin = "no";
+      PasswordAuthentication = true;
+      KbdInteractiveAuthentication = false;
+      AllowUsers = [ vars.user ];
+      X11Forwarding = false;
+    };
+  };
 
   system.stateVersion = "25.11";
 }
