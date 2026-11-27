@@ -2,7 +2,7 @@
 
 let
   registry = import ../registry.nix;
-  commonAgents = registry.common.agents ++ [ "spec-writer" ];
+  commonAgents = registry.common.agents;
   commonCommands = [ "debug" "pr-review" "review" "tech-test-review" "verify" ];
   commonSkills = registry.common.skills;
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
@@ -46,7 +46,6 @@ in {
       investigate = { model = "github-copilot/claude-haiku-5.5#low"; };
       reviewer = { model = "github-copilot/claude-sonnet-5.5#medium"; };
       verifier = { model = "github-copilot/gpt-5.6-terra#low"; };
-      "spec-writer" = { model = "github-copilot/gpt-6-luna#low"; };
       general = { model = "github-copilot/claude-haiku-5.5#low"; };
       # Keep delegated implementation on Sol so Sonnet reviews another model's work.
       worker = { model = "github-copilot/gpt-6.1-sol#medium"; };

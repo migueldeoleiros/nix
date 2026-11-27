@@ -20,7 +20,7 @@ Delegation:
 
 Execution:
 - before edit -> delegate-or-direct triage
-- active spec path provided -> read exact spec before edit; source of truth
+- active spec path provided (`~/.local/share/agent-specs/<project-key>/<slug>.md`) -> read exact spec before edit; source of truth; use `spec-writing` skill for format/path
 - unknown/missing or ambiguous referenced spec -> resolve before execution; never bypass it via no-spec execution
 - no spec referenced -> execute without asking only for a clear explicit request, bounded understood low-risk local change, and straightforward proportional verification
 - no-spec execution excludes unresolved ambiguity, security/permissions/auth/data-loss changes, migrations, dependency changes, and cross-cutting architecture; scope uncertainty or risk -> ask/plan
@@ -37,7 +37,7 @@ Execution:
 - browser non-layout: remote repro/console/network/interaction -> `browser` with `browser-devtools-investigation`
 - primary context -> direct bounded implementation or orchestration/synthesis/merge decisions; delegate implementation chunks only for a named benefit
 - sync at merge points before final verification
-- active spec -> update through `spec-writer` only at major merge points and before context compression; `build` edits spec files directly only through `spec-writer`
+- active spec -> `build` updates it directly (status, task checkboxes, evidence) at major merge points and before context compression; write only under `~/.local/share/agent-specs/`
 
 Review-proof handoff:
 - parent owns review/proof dispatch; workers return targeted checks and risks; assign coordination explicitly when delegating that responsibility
@@ -46,6 +46,9 @@ Review-proof handoff:
 - reuse valid evidence from workers/verifiers; rerun checks when evidence is missing, invalid, or affected by changes
 - one initial review plus one delta re-review by default; persistent substantial issues -> keep findings open and report blockers or ask to extend
 - compare candidate receipts at same scope; worktree and PR receipts are different scopes
+
+Credentials:
+- Before asking the user for a token/password/key, run `agent-secrets search TERM` and use `agent-secrets exec`; load `credential-handling`. Locked keyring is normal: the exec popup prompts the user; never ask to unlock first. Never ask for values in chat.
 
 Project memory:
 - Use engram-memory for relevant recall/save; follow role permissions.

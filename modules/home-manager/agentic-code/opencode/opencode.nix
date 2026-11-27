@@ -243,8 +243,18 @@ let
         else if !profileRoutes.externalModels then
           throw "OpenCode ${profile} profile is missing smallModel in modules/home-manager/agentic-code/opencode/profiles.nix"
         else null;
-      agentConfig = lib.mapAttrs (name: agent:
-        let route = routeFor name;
+      specDirectory = "${config.home.homeDirectory}/.local/share/agent-specs";
+      # plan and build write specs directly under the shared agent-specs dir.
+      withSpecAccess = name: agent:
+        if !lib.elem name [ "plan" "build" ] then agent
+        else agent // { permissions = (agent.permissions or [ ]) ++ [
+          { action = "shell"; resource = "git rev-parse*"; effect = "allow"; }
+          { action = "external_directory"; resource = "${specDirectory}/**"; effect = "allow"; }
+        ] ++ lib.optional (name == "plan") { action = "edit"; resource = "${specDirectory}/**"; effect = "allow"; }; };
+      agentConfig = lib.mapAttrs (name: agent0:
+        let
+          agent = withSpecAccess name agent0;
+          route = routeFor name;
         in (removeAttrs agent [ "model" ])
           // lib.optionalAttrs (lib.elem "gitea" profileRoutes.mcp) {
             # Official MCP consolidates operations; profile policy replaces legacy rules.

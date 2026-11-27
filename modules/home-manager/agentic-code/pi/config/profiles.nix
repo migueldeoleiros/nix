@@ -1,6 +1,6 @@
 let
   registry = import ../../registry.nix;
-  commonSkills = registry.common.skills ++ [ "pi-send" "spec-writing" ];
+  commonSkills = registry.common.skills ++ [ "pi-send" ];
   commonRoles = registry.common.agents;
   commonProfile = {
     skills = commonSkills;

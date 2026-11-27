@@ -22,6 +22,9 @@ Review-proof handoff:
 - when assigned coordination, reuse completed evidence and await in-flight checks before dispatching missing review/proof; use `verification` for check depth and evidence validity
 - compare candidate receipts at same scope; worktree and PR receipts are different scopes
 
+Credentials:
+- Before asking the user for a token/password/key, run `agent-secrets search TERM` and use `agent-secrets exec`; load `credential-handling`. Locked keyring is normal: the exec popup prompts the user; never ask to unlock first. Never ask for values in chat.
+
 Project memory:
 - Use engram-memory for relevant read-only recall; follow role permissions. Do not initiate saves.
 

@@ -6,7 +6,7 @@ let
   extensions = import ./config/extensions.nix;
   subagentTemplate = builtins.readFile (sharedAssets + "/templates/pi-subagent.md");
 
-  renderSubagent = profile: role: source:
+  renderSubagent = profile: role: body:
     let
       roleModel = profiles.${profile}.roleModels.${role} or null;
     in builtins.replaceStrings
@@ -16,17 +16,20 @@ let
           "model: ${roleModel.provider}/${roleModel.modelId}\nthinking: ${roleModel.thinkingLevel}\n")
         (lib.optionalString (role == "verifier")
           "tools: read, grep, find, ls, bash\nsubagent_agents: browser\n")
-        (builtins.readFile source)
+        body
       ] subagentTemplate;
 
   sharedAssets = ../agent-prompts;
+  # Roles are the shared prompt; ./agents/<name>.md holds Pi-only additions
+  # (pi-send/workmux reporting) appended after it.
   resolveRole = name:
     let
-      piSource = ./agents + "/${name}.md";
-      source = if builtins.pathExists piSource then piSource else sharedAssets + "/agents/${name}.md";
+      source = sharedAssets + "/agents/${name}.md";
+      piAddition = ./agents + "/${name}.md";
     in if !builtins.pathExists source then
       throw "Pi role '${name}' is missing from agent-prompts/agents."
-    else builtins.seq (builtins.readFile source) source;
+    else builtins.readFile source
+      + lib.optionalString (builtins.pathExists piAddition) ("\n" + builtins.readFile piAddition);
 
   resolveSkill = name:
     let
@@ -194,19 +197,19 @@ let
         force = true;
       };
     }
-    ++ lib.mapAttrsToList (name: source: {
+    ++ lib.mapAttrsToList (name: text: {
       name = "pi-${profile}.role.${name}";
       value = {
-        inherit source;
+        inherit text;
         target = "${root}/prompts/${name}.md";
         force = true;
       };
     }) roleFiles
-    ++ lib.mapAttrsToList (name: source: {
+    ++ lib.mapAttrsToList (name: text: {
       name = "pi-${profile}.subagent-role.${name}";
       value = {
         target = "${root}/agents/${name}.md";
-        text = renderSubagent profile name source;
+        text = renderSubagent profile name text;
         force = true;
       };
     }) roleFiles

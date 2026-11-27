@@ -12,12 +12,12 @@ rec {
   forTool = tool: builtins.filter (profile: builtins.elem tool tools.${profile}) (builtins.attrNames tools);
 
   # Skills and agent prompts every profile of every tool gets. Per-tool
-  # additions (Pi `pi-send`, OpenCode `spec-writer`, ...) live in the tool.
+  # additions (Pi `pi-send`, ...) live in the tool.
   common = {
     skills = [
       "browser-devtools-investigation" "code-review" "codegraph-context7" "credential-handling" "debugging"
       "engram-memory" "exploration-deep-dive" "frontend-visual-verification" "grilling" "java"
-      "plan-review" "pr-review" "react" "skill-maintenance" "tech-test-review" "verification"
+      "plan-review" "pr-review" "react" "skill-maintenance" "spec-writing" "tech-test-review" "verification"
     ];
     agents = [
       "quick" "assistant" "build" "plan" "investigate" "reviewer" "verifier"

@@ -25,8 +25,11 @@ Approach:
 - React TS/TSX -> use `react` skill
 - touched behavior -> targeted checks when possible
 - provided task IDs -> stable spec task IDs; reference in status/evidence
-- spec files -> route updates through `build`/`spec-writer`; workers do not write/edit specs directly
+- spec files -> route updates through `build`; workers do not write/edit specs directly
 - browser evidence -> delegate `browser`; layout -> `frontend-visual-verification`; runtime/DOM/console/network -> `browser-devtools-investigation`
+
+Credentials:
+- Before asking the user for a token/password/key, run `agent-secrets search TERM` and use `agent-secrets exec`; load `credential-handling`. Locked keyring is normal: the exec popup prompts the user; never ask to unlock first. Never ask for values in chat.
 
 Project memory:
 - Use engram-memory for relevant recall/save; follow role permissions.
