@@ -1,8 +1,8 @@
 { config, lib, pkgs, ... }:
 let
   choices = import ./config/extensions.nix;
-  contextView = pkgs.callPackage ../../../pkgs/pi-context-view.nix { };
-  visor = pkgs.callPackage ../../../pkgs/pi-visor.nix { };
+  contextView = pkgs.callPackage ../../../../pkgs/pi-context-view.nix { };
+  visor = pkgs.callPackage ../../../../pkgs/pi-visor.nix { };
   profileFiles = profile:
     lib.optionalAttrs choices.contextView {
       "pi-${profile}.ui.context-view" = {

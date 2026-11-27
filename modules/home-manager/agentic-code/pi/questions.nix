@@ -2,7 +2,7 @@
 
 let
   choices = import ./config/extensions.nix;
-  askerPackage = pkgs.callPackage ../../../pkgs/pi-asker.nix { };
+  askerPackage = pkgs.callPackage ../../../../pkgs/pi-asker.nix { };
   askerRoot = "${askerPackage}/lib/node_modules/pi-asker";
   profileFiles = lib.concatMap (profile:
     let root = ".config/pi-${profile}";

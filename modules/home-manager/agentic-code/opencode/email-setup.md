@@ -17,7 +17,7 @@ generic name-based reads. No `mail.json` file is needed. An empty recipient
 array denies sending; include `"*"` only when you explicitly intend to allow
 any recipient.
 
-Server: `personal.email` in `modules/home-manager/opencode/profiles.nix`:
+Server: `personal.email` in `modules/home-manager/agentic-code/opencode/profiles.nix`:
 
 ```nix
 email = {

@@ -8,7 +8,7 @@
     import ../../modules/home-manager/gtk ++
     import ../../modules/home-manager/bitwarden ++
     import ../../modules/home-manager/battery-notify ++
-    import ../../modules/home-manager/agent-secrets ++
+    import ../../modules/home-manager/agentic-code/agent-secrets ++
     import ../../modules/home-manager/yazi ++
     import ../../modules/home-manager/fcitx5 ++
     import ../../modules/home-manager/hyprland ++
@@ -26,11 +26,11 @@
     import ../../modules/home-manager/dev/java ++
     import ../../modules/home-manager/dev/mysql ++
     import ../../modules/home-manager/dev/act ++
-    import ../../modules/home-manager/opencode ++
-    import ../../modules/home-manager/pi ++
+    import ../../modules/home-manager/agentic-code/opencode ++
+    import ../../modules/home-manager/agentic-code/pi ++
     import ../../modules/home-manager/vm-browser ++
-    import ../../modules/home-manager/workmux ++
-    import ../../modules/home-manager/browser-hub
+    import ../../modules/home-manager/agentic-code/workmux ++
+    import ../../modules/home-manager/agentic-code/browser-hub
   );
 
   miguel.opencode = {

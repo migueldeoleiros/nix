@@ -55,7 +55,7 @@ let
     '';
   };
   render = source: keys: values: builtins.replaceStrings keys values source;
-  engramPackage = pkgs.callPackage ../../../pkgs/engram.nix { };
+  engramPackage = pkgs.callPackage ../../../../pkgs/engram.nix { };
   engramMcp = profile: pkgs.writeShellApplication {
     name = "pi-engram-${profile}-mcp";
     runtimeInputs = [ engramPackage pkgs.git ];

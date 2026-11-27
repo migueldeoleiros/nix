@@ -19,7 +19,7 @@ let
         (builtins.readFile source)
       ] subagentTemplate;
 
-  sharedAssets = ../../../agent-prompts;
+  sharedAssets = ../agent-prompts;
   resolveRole = name:
     let
       piSource = ./agents + "/${name}.md";

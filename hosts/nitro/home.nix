@@ -5,7 +5,7 @@
   #   import ../../modules/home-manager/qutebrowser ++
       import ../../modules/home-manager/shell ++
       import ../../modules/home-manager/gnupg ++
-      import ../../modules/home-manager/agent-secrets ++
+      import ../../modules/home-manager/agentic-code/agent-secrets ++
       import ../../modules/home-manager/defaults ++
       import ../../modules/home-manager/gtk ++
       import ../../modules/home-manager/bitwarden ++
@@ -24,9 +24,9 @@
       import ../../modules/home-manager/dev/rust ++
       import ../../modules/home-manager/dev/nodejs ++
       import ../../modules/home-manager/dev/java ++
-      import ../../modules/home-manager/pi ++
-      import ../../modules/home-manager/workmux ++
-      import ../../modules/home-manager/browser-hub
+      import ../../modules/home-manager/agentic-code/pi ++
+      import ../../modules/home-manager/agentic-code/workmux ++
+      import ../../modules/home-manager/agentic-code/browser-hub
    );
 
   miguel.agentSecrets.enable = true;

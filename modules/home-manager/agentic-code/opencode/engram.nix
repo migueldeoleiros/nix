@@ -1,7 +1,7 @@
 { config, pkgs, lib }:
 
 let
-  engramPackage = pkgs.callPackage ../../../pkgs/engram.nix { };
+  engramPackage = pkgs.callPackage ../../../../pkgs/engram.nix { };
 in
 
 profile:

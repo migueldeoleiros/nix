@@ -32,7 +32,7 @@ let
       };
     };
   profileFor = profile:
-    profiles.${profile} or (throw "OpenCode profile '${profile}' is missing from modules/home-manager/opencode/profiles.nix");
+    profiles.${profile} or (throw "OpenCode profile '${profile}' is missing from modules/home-manager/agentic-code/opencode/profiles.nix");
 
   makeEngramProfile = import ./engram.nix { inherit config pkgs lib; };
   makeCodegraphProfile = import ./codegraph.nix { inherit pkgs lib; };
@@ -53,7 +53,7 @@ let
   profileConfigDirectory = profile:
     "${config.xdg.configHome}/${profilePaths.${profile}.directory}";
 
-  sharedAssets = ../../../agent-prompts;
+  sharedAssets = ../agent-prompts;
   resolveAgentPrompt = name:
     let source = sharedAssets + "/agents/${name}.md";
     in if !builtins.pathExists source then
@@ -187,7 +187,7 @@ let
         throw "OpenCode hr-merlin-context requires the merlin profile and miguel.opencode.hrMerlinContext.enable."
       else if name == "email" && profile != "personal" then
         throw "OpenCode email is restricted to the personal profile."
-      else registry.${name} or (throw "OpenCode ${profile} profile selects unknown MCP '${name}' in modules/home-manager/opencode/profiles.nix"));
+      else registry.${name} or (throw "OpenCode ${profile} profile selects unknown MCP '${name}' in modules/home-manager/agentic-code/opencode/profiles.nix"));
 
   baseConfig = builtins.fromJSON (builtins.readFile ./opencode.json);
   # Command frontmatter uses an explicit, unquoted `agent: name` line. Keep
@@ -218,7 +218,7 @@ let
     let
       selections = profileFor profile;
       select = kind: registry: names: lib.genAttrs names (name:
-        registry.${name} or (throw "OpenCode ${profile} profile selects unknown ${kind} '${name}' in modules/home-manager/opencode/profiles.nix"));
+        registry.${name} or (throw "OpenCode ${profile} profile selects unknown ${kind} '${name}' in modules/home-manager/agentic-code/opencode/profiles.nix"));
       agents = select "agent" baseConfig.agents selections.enabledAgents;
       commands = select "command" commandRegistry selections.commands;
       skills = select "skill" skillRegistry selections.skills;
@@ -236,12 +236,12 @@ let
       routeFor = name:
         if builtins.hasAttr name agentRoutes then agentRoutes.${name}
         else if !profileRoutes.externalModels then
-          throw "OpenCode ${profile} profile is missing a route for agent '${name}' in modules/home-manager/opencode/profiles.nix"
+          throw "OpenCode ${profile} profile is missing a route for agent '${name}' in modules/home-manager/agentic-code/opencode/profiles.nix"
         else null;
       smallModel =
         if profileRoutes ? smallModel then profileRoutes.smallModel
         else if !profileRoutes.externalModels then
-          throw "OpenCode ${profile} profile is missing smallModel in modules/home-manager/opencode/profiles.nix"
+          throw "OpenCode ${profile} profile is missing smallModel in modules/home-manager/agentic-code/opencode/profiles.nix"
         else null;
       agentConfig = lib.mapAttrs (name: agent:
         let route = routeFor name;

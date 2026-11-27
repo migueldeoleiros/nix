@@ -4,16 +4,16 @@
   imports = (
     import ../../modules/home-manager/shell ++
     import ../../modules/home-manager/gnupg ++
-    import ../../modules/home-manager/agent-secrets ++
+    import ../../modules/home-manager/agentic-code/agent-secrets ++
     import ../../modules/home-manager/tmux ++
     import ../../modules/home-manager/yazi ++
     import ../../modules/home-manager/neovim ++
     import ../../modules/home-manager/dev/rust ++
     import ../../modules/home-manager/dev/nodejs ++
     import ../../modules/home-manager/dev/java ++
-    import ../../modules/home-manager/opencode ++
-    import ../../modules/home-manager/pi ++
-    import ../../modules/home-manager/workmux
+    import ../../modules/home-manager/agentic-code/opencode ++
+    import ../../modules/home-manager/agentic-code/pi ++
+    import ../../modules/home-manager/agentic-code/workmux
   );
 
   miguel.opencode = {
