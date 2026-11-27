@@ -483,13 +483,13 @@ in
   };
 
   options.miguel.opencode.profile = lib.mkOption {
-    type = lib.types.enum [ "merlin" "inditex" ];
+    type = lib.types.enum ((import ../registry.nix).forTool "opencode");
     default = "merlin";
     description = "OpenCode configuration profile.";
   };
 
   options.miguel.opencode.enabledProfiles = lib.mkOption {
-    type = lib.types.listOf (lib.types.enum [ "merlin" "inditex" ]);
+    type = lib.types.listOf (lib.types.enum ((import ../registry.nix).forTool "opencode"));
     default = [ cfg.profile ];
     description = "OpenCode profiles to materialize.";
   };

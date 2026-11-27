@@ -28,7 +28,7 @@ Pi sessions start as `assistant` unless the workmux agent entry sets a role. Pic
 | Planning, specs | `pi-<profile>-plan` |
 | Review, audit | `pi-<profile>-reviewer` |
 
-`<profile>` is the current pi profile (personal, merlin, inditex). Example: `workmux add fix-auth -b -a pi-personal-build -P prompt.md`.
+`<profile>` is the current pi profile (personal, inditex). Example: `workmux add fix-auth -b -a pi-personal-build -P prompt.md`.
 
 ## Reporting back
 

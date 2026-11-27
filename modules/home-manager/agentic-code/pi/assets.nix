@@ -43,11 +43,7 @@ let
     let
       selections = profiles.${profile};
       root = ".config/pi-${profile}";
-      modelConfig = lib.recursiveUpdate (selections.models or { })
-        (lib.optionalAttrs (profile == "merlin") {
-          providers.merlin.apiKey =
-            "!${config.miguel.agentSecrets.package}/bin/agent-secrets read --trim-eol merlinllm";
-        });
+      modelConfig = selections.models or { };
       commandDefaults = import ./config/commands.nix;
       commands = builtins.attrNames commandDefaults;
       roleFiles = lib.genAttrs selections.roles resolveRole;
@@ -175,14 +171,6 @@ let
       value = {
         source = "${pkgs.pi-interactive-subagents}/lib/node_modules/pi-interactive-subagents";
         target = "${root}/extensions/pi-subagents";
-        force = true;
-      };
-    }
-    ++ lib.optional (profile == "merlin") {
-      name = "pi-${profile}.extension.merlin-cache-key";
-      value = {
-        source = ./extensions/merlin-cache-key.js;
-        target = "${root}/extensions/merlin-cache-key.js";
         force = true;
       };
     }

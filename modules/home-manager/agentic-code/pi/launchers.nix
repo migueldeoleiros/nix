@@ -2,6 +2,7 @@
 let
   cfg = config.miguel.pi;
   profiles = import ./config/profiles.nix;
+  piProfileNames = (import ../registry.nix).forTool "pi";
   aicontextProfiles = lib.filter (profile: profiles.${profile}.aicontext or false) cfg.enabledProfiles;
   pi = pkgs.pi-coding-agent;
   piPackageDir = "${pi}/lib/node_modules/pi-monorepo";
@@ -14,10 +15,10 @@ let
       if [ "$inherited_agent_dir" = ${lib.escapeShellArg (profileDir profile)} ]; then
         inherited_profile=${lib.escapeShellArg profile}
       fi
-    '') [ "merlin" "personal" "inditex" ]; }
+    '') piProfileNames; }
     { key = "@PROFILE_EXPORTS@"; value = lib.concatMapStringsSep "\n" (profile: ''
       ${profile}) export PI_CODING_AGENT_DIR=${lib.escapeShellArg (profileDir profile)}; export PI_CODING_AGENT_SESSION_DIR=${lib.escapeShellArg (profileSessionDir profile)} ;;
-    '') [ "merlin" "personal" "inditex" ]; }
+    '') piProfileNames; }
   ];
   piLaunch = render (builtins.readFile ./scripts/pi-launch.sh) [
     { key = "@PI_EXE@"; value = lib.escapeShellArg (lib.getExe pi); }
@@ -48,7 +49,7 @@ let
           export PI_CODING_AGENT_DIR=${lib.escapeShellArg (profileDir profile)}
           export PI_CODING_AGENT_SESSION_DIR=${lib.escapeShellArg (profileSessionDir profile)}
           export PI_PACKAGE_DIR=${lib.escapeShellArg piPackageDir} ;;
-      '') [ "merlin" "personal" "inditex" ]; }
+      '') piProfileNames; }
       { key = "@PI_LAUNCH@"; value = piLaunch; }
     ];
   };

@@ -19,8 +19,8 @@ while :; do
     fi
     profile="$(cat "$marker")"
     case "$profile" in
-      merlin|personal|inditex) ;;
-      *) echo "Invalid Pi profile in $marker; expected merlin, personal, or inditex." >&2; exit 2 ;;
+      personal|inditex) ;;
+      *) echo "Invalid Pi profile in $marker; expected personal or inditex." >&2; exit 2 ;;
     esac
     marker_found=1
     break

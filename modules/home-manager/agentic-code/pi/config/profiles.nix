@@ -1,14 +1,7 @@
 let
-  commonSkills = [
-    "browser-devtools-investigation" "code-review" "codegraph-context7" "credential-handling" "debugging"
-    "engram-memory" "exploration-deep-dive" "frontend-visual-verification" "grilling" "java"
-    "plan-review" "pr-review" "react" "skill-maintenance"
-    "pi-send" "spec-writing" "tech-test-review" "verification"
-  ];
-  commonRoles = [
-    "quick" "assistant" "build" "plan" "investigate" "reviewer" "verifier"
-    "general" "worker" "browser"
-  ];
+  registry = import ../../registry.nix;
+  commonSkills = registry.common.skills ++ [ "pi-send" "spec-writing" ];
+  commonRoles = registry.common.agents;
   commonProfile = {
     skills = commonSkills;
     roles = commonRoles;
@@ -16,29 +9,6 @@ let
     roleColors = {};
   };
 in {
-  merlin = commonProfile // {
-    # Merlin-only workflows. Tool integrations remain absent until their
-    # runtime artifacts and authentication can be made reproducible and safe.
-    skills = commonSkills ++ [
-      "gitea-ci-investigation" "gitea-issue-triage" "gitea-pr-management"
-      "gitea-release-changelog" "sonarqube-review"
-    ];
-    roles = commonRoles ++ [ "gitea-repo" ];
-    models = import ./merlin-models.nix;
-    roleModels = {
-      quick = { provider = "opencode"; modelId = "big-pickle"; thinkingLevel = "low"; };
-      assistant = { provider = "merlin"; modelId = "gpt-6.2-sol"; thinkingLevel = "medium"; };
-      build = { provider = "merlin"; modelId = "gpt-6.2-sol"; thinkingLevel = "medium"; };
-      plan = { provider = "merlin"; modelId = "gpt-6.2-sol"; thinkingLevel = "medium"; };
-      investigate = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      reviewer = { provider = "merlin"; modelId = "gpt-6.2-sol"; thinkingLevel = "high"; };
-      verifier = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      general = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      worker = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "medium"; };
-      browser = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
-      "gitea-repo" = { provider = "merlin"; modelId = "gpt-5.6-terra"; thinkingLevel = "medium"; };
-    };
-  };
   personal = commonProfile // {
     roleColors = import ./role-colors.nix;
     roleModels = {

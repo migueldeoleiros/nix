@@ -1,16 +1,10 @@
 { lib, hrMerlinContextEnabled }:
 
 let
-  commonAgents = [
-    "quick" "assistant" "build" "plan" "investigate" "reviewer" "verifier"
-    "spec-writer" "general" "worker" "browser"
-  ];
+  registry = import ../registry.nix;
+  commonAgents = registry.common.agents ++ [ "spec-writer" ];
   commonCommands = [ "debug" "pr-review" "review" "tech-test-review" "verify" ];
-  commonSkills = [
-    "browser-devtools-investigation" "code-review" "codegraph-context7" "credential-handling" "debugging"
-    "engram-memory" "exploration-deep-dive" "frontend-visual-verification" "grilling" "java"
-    "plan-review" "pr-review" "react" "skill-maintenance" "tech-test-review" "verification"
-  ];
+  commonSkills = registry.common.skills;
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
   commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" "@mohak34/opencode-notifier@1.0.0" ];
 in {
