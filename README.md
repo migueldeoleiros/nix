@@ -30,20 +30,11 @@ nix flake check
 
 To build a NixOS configuration without applying it, use `build` instead of `switch`.
 
-## OpenCode
+## Agent tooling
 
-- Start the default profile with `opencode`, or choose one with `opencode-<profile>`.
-- After applying OpenCode configuration changes, quit and restart OpenCode.
+Pi and OpenCode are configured under `modules/home-manager/agentic-code/`.
 
-Sign in to the personal providers once per machine:
-
-```bash
-opencode-personal auth login --provider opencode-go
-opencode-personal auth login --provider opencode
-```
-
-Keep credentials out of the repository. The asus-laptop SSH public key is managed
-here; passwords, private keys, and VPN credentials remain external.
+- With a single profile enabled, the launcher is just `opencode` or `pi`; with several, use `opencode-<profile>` / `pi-<profile>`.
 
 ## Layout
 
