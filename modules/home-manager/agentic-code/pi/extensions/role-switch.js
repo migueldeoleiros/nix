@@ -200,9 +200,13 @@ export default function (pi) {
       const roles = await availableRoles();
       role = savedRole && roles.includes(savedRole) ? savedRole : DEFAULT_ROLE;
       await rolePrompt(role);
-      // Only a brand-new session (empty branch) gets the default role's model;
-      // resumed or reloaded sessions keep the model they already use.
-      freshDefault = savedRole === undefined && role === DEFAULT_ROLE && ctx.sessionManager.getBranch().length === 0;
+      // Only a brand-new session gets the default role's model; resumed or
+      // reloaded sessions keep the model they already use. Pi records the
+      // initial model/thinking entries before session_start, so "new" means
+      // no conversation entries yet rather than an empty branch.
+      const bootstrap = new Set(["model_change", "thinking_level_change"]);
+      freshDefault = savedRole === undefined && role === DEFAULT_ROLE
+        && ctx.sessionManager.getBranch().every((entry) => bootstrap.has(entry.type));
     } catch {
       role = DEFAULT_ROLE;
     }

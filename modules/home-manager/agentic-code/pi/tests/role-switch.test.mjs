@@ -71,7 +71,10 @@ test("fresh session applies the default role's model; resumed sessions keep thei
     const fresh = await start(undefined);
     assert.deepEqual(fresh.models, ["m"]);
     assert.deepEqual(fresh.entries, [["nix-primary-role", { role: "assistant" }]]);
-    const resumed = await start(undefined, [{ type: "message" }]);
+    // Pi writes model/thinking entries before session_start; still a new session.
+    const bootstrap = [{ type: "model_change" }, { type: "thinking_level_change" }];
+    assert.deepEqual((await start(undefined, bootstrap)).models, ["m"]);
+    const resumed = await start(undefined, [...bootstrap, { type: "message" }]);
     assert.deepEqual(resumed.models, []);
     assert.deepEqual(resumed.entries, []);
   } finally {
