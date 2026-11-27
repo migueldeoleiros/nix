@@ -11,11 +11,10 @@ buildNpmPackage rec {
     hash = "sha256-CuHDL6JV1VZoYIe+P/hk9qGMK71GGF7QRHEohsPKA2s=";
   };
 
-  # Publish parent-owned lifecycle events consumed by Orca's Pi status hook.
   # Liveness: refuse sends to dead/shell-only panes, fail polling when the pane
-  # is gone, and emit suba:activity for workmux-status.
+  # is gone, and emit suba:activity for workmux-status. Also guards
+  # against stale watchers retiring a newer registration of the same id.
   patches = [
-    ./patches/pi-interactive-subagents-orca-lifecycle.patch
     ./patches/pi-interactive-subagents-liveness.patch
   ];
 

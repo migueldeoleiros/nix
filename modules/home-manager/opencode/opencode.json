@@ -348,7 +348,7 @@
     "browser": {
       "mode": "subagent",
       "system": "{file:./agent-prompts/browser.md}",
-      "description": "Use Orca CLI for browser navigation, DOM, console, network, interactions, screenshots, and browser-visible verification",
+      "description": "Use browser tooling for navigation, DOM, console, network, interactions, screenshots, and browser-visible verification",
       "color": "#42a5f5",
       "permissions": [
         {"action": "*", "resource": "*", "effect": "allow"}

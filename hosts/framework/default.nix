@@ -16,7 +16,6 @@
     import ../../modules/nixos/flatpak ++
     import ../../modules/nixos/gnupg ++
     import ../../modules/nixos/packet ++
-    import ../../modules/nixos/orca ++
     import ../../modules/nixos/netbird;
 
   # TTY login unlocks the login keyring; Hyprland inherits the user session.

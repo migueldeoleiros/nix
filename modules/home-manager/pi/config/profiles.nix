@@ -2,7 +2,7 @@ let
   commonSkills = [
     "browser-devtools-investigation" "code-review" "codegraph-context7" "credential-handling" "debugging"
     "engram-memory" "exploration-deep-dive" "frontend-visual-verification" "grilling" "java"
-    "orca-workspace-checkpoints" "plan-review" "pr-review" "react" "skill-maintenance"
+    "plan-review" "pr-review" "react" "skill-maintenance"
     "pi-send" "spec-writing" "tech-test-review" "verification"
   ];
   commonRoles = [

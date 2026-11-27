@@ -30,12 +30,9 @@ nix flake check
 
 To build a NixOS configuration without applying it, use `build` instead of `switch`.
 
-## OpenCode and Orca
+## OpenCode
 
 - Start the default profile with `opencode`, or choose one with `opencode-<profile>`.
-- In Orca's **Settings > Agents > OpenCode**, set the command to `opencode-orca`
-  and the default agent to `opencode`.
-- Browser tools need Orca running locally or a paired remote environment.
 - After applying OpenCode configuration changes, quit and restart OpenCode.
 
 Sign in to the personal providers once per machine:
@@ -46,7 +43,7 @@ opencode-personal auth login --provider opencode
 ```
 
 Keep credentials out of the repository. The asus-laptop SSH public key is managed
-here; passwords, private keys, VPN credentials and Orca pairing remain external.
+here; passwords, private keys, and VPN credentials remain external.
 
 ## Layout
 

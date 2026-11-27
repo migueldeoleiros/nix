@@ -49,9 +49,6 @@
     username = vars.user;
     homeDirectory = "/home/${vars.user}";
     stateVersion = "25.11";
-    packages = [
-      pkgs.stablyai-orca
-    ];
   };
 
   xdg.portal = {

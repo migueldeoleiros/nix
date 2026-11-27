@@ -292,7 +292,7 @@ let
       in local // managed // { plugins = (managed.plugins or []) ++ local.plugins; };
 
   profilePackages = profile: with pkgs;
-    [ nodejs opencodeCandidateId stablyai-orca ]
+    [ nodejs opencodeCandidateId ]
     ++ lib.optional (!singleProfile && profile == "inditex") opencode
     ++ lib.concatMap (server: server.packages) (lib.attrValues (selectedServersFor profile));
   # Reuse the pinned CLI's parser, but copy just this dependency-free package so
@@ -327,7 +327,7 @@ let
         export XDG_DATA_HOME=${lib.escapeShellArg "${config.xdg.dataHome}/opencode-v2/${profile}"}
         export XDG_STATE_HOME=${lib.escapeShellArg "${config.xdg.stateHome}/opencode-v2/${profile}"}
         export XDG_CACHE_HOME=${lib.escapeShellArg "${config.xdg.cacheHome}/opencode-v2/${profile}"}
-        cli_overlay="$(${pkgs.nodejs}/bin/node ${./launcher-helper.mjs} plugins "$OPENCODE_CONFIG_DIR/cli.json" ${launcherJsoncParser} ${lib.escapeShellArg "${config.xdg.configHome}/opencode/plugins/orca-opencode2-status-tui"})"
+        cli_overlay="$(${pkgs.nodejs}/bin/node ${./launcher-helper.mjs} plugins "$OPENCODE_CONFIG_DIR/cli.json" ${launcherJsoncParser})"
         export OPENCODE_CLI_CONFIG_CONTENT="$cli_overlay"
 
         # service.json and cli.json remain writable, client-owned preferences.
@@ -377,12 +377,6 @@ let
         required = false;
         command = [ "${merlinLauncher}/bin/${launcherName profile}" ];
       };
-  opencodeOrca = pkgs.writeShellApplication {
-    name = "opencode-orca";
-    text = ''
-      exec ${opencodeLauncher "inditex"}/bin/${launcherName "inditex"} "$@"
-    '';
-  };
   # Private PATH entry, not a replacement for the system/ASDF opencode binary.
   aicontextOpenCode = pkgs.writeShellScriptBin "opencode" ''
     exec ${opencodeLauncher "inditex"}/bin/${launcherName "inditex"} "$@"
@@ -522,7 +516,6 @@ in
         lib.concatMap profilePackages cfg.enabledProfiles
         ++ lib.map opencodeLauncher cfg.enabledProfiles
         ++ lib.optional (lib.elem "inditex" cfg.enabledProfiles) aicontextInditex
-        ++ lib.optionals (lib.elem "inditex" cfg.enabledProfiles) [ opencodeOrca ]
       );
 
       shellAliases = lib.optionalAttrs (!singleProfile) {

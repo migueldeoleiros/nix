@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
@@ -59,7 +59,7 @@ function readConfig(path, parserPath) {
   return config;
 }
 
-function plugins(path, parserPath, orcaPlugin) {
+function plugins(path, parserPath) {
   const config = readConfig(path, parserPath);
   if (config.plugins !== undefined && !Array.isArray(config.plugins)) {
     throw new Error(`Expected a plugins array in ${path}.`);
@@ -67,13 +67,6 @@ function plugins(path, parserPath, orcaPlugin) {
   // Arrays replace rather than merge in OPENCODE_CLI_CONFIG_CONTENT. Preserve
   // every existing directive/package; only supply the default when absent.
   const directives = [...(config.plugins ?? ["*"]), "-opencode.notifications"];
-  // Orca installs its pane-local V2 hook outside our isolated profile dirs.
-  // Load the TUI directory, not the server hook or tui.js file. Put it first so
-  // client-owned disable directives still win. Outside Orca, leave profiles alone.
-  if (process.env.ORCA_OPENCODE_AGENT === "opencode2" && process.env.ORCA_PANE_KEY
-    && orcaPlugin && existsSync(`${orcaPlugin}/tui.js`)) {
-    directives.unshift(orcaPlugin);
-  }
   return { plugins: directives };
 }
 
@@ -122,7 +115,7 @@ function providers(directory, parserPath) {
 
 try {
   const [mode, ...args] = process.argv.slice(2);
-  if (mode === "plugins") process.stdout.write(JSON.stringify(plugins(args[0], args[1], args[2])));
+  if (mode === "plugins") process.stdout.write(JSON.stringify(plugins(args[0], args[1])));
   else if (mode === "providers") process.stdout.write(JSON.stringify(providers(args[0], args[1])));
   else if (mode === "standalone") process.stdout.write(String(standalone(args)));
   else throw new Error("Unknown OpenCode launcher helper mode.");
