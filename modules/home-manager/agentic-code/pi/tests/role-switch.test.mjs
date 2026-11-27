@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -61,6 +61,22 @@ test("saved role wins over PI_ROLE; unset keeps default", async () => {
   const saved = [{ type: "custom", customType: "nix-primary-role", data: { role: "assistant" } }];
   assert.match((await start("build", saved)).prompt, /role: assistant/);
   assert.match((await start(undefined)).prompt, /role: assistant/);
+});
+
+test("fresh session applies the default role's model; resumed sessions keep theirs", async () => {
+  const file = join(dir, "role-models.json");
+  const original = readFileSync(file, "utf8");
+  writeFileSync(file, JSON.stringify({ assistant: { provider: "p", modelId: "m" } }));
+  try {
+    const fresh = await start(undefined);
+    assert.deepEqual(fresh.models, ["m"]);
+    assert.deepEqual(fresh.entries, [["nix-primary-role", { role: "assistant" }]]);
+    const resumed = await start(undefined, [{ type: "message" }]);
+    assert.deepEqual(resumed.models, []);
+    assert.deepEqual(resumed.entries, []);
+  } finally {
+    writeFileSync(file, original);
+  }
 });
 
 test("subagent child skipped", async () => {

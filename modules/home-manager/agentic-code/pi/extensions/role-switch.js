@@ -195,13 +195,18 @@ export default function (pi) {
         return;
       }
     }
+    let freshDefault = false;
     try {
       const roles = await availableRoles();
       role = savedRole && roles.includes(savedRole) ? savedRole : DEFAULT_ROLE;
       await rolePrompt(role);
+      // Only a brand-new session (empty branch) gets the default role's model;
+      // resumed or reloaded sessions keep the model they already use.
+      freshDefault = savedRole === undefined && role === DEFAULT_ROLE && ctx.sessionManager.getBranch().length === 0;
     } catch {
       role = DEFAULT_ROLE;
     }
+    if (freshDefault && await applyRoleModel(role, ctx)) pi.appendEntry(ENTRY_TYPE, { role });
     await updateRoleStatus(ctx);
   }
 
