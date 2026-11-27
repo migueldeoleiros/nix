@@ -8,7 +8,6 @@ My NixOS and Home Manager configuration.
 | --- | --- |
 | Framework | NixOS + Home Manager; current work laptop |
 | Nitro | NixOS + Home Manager; NVIDIA/AMD laptop |
-| Yoga | Standalone Home Manager on Linux |
 | vm-shell | Standalone Home Manager for shell-focused Linux VMs |
 | asus-laptop | Minimal headless NixOS server; ASUS X551CA, UEFI, 1 TB HDD |
 
@@ -19,7 +18,6 @@ Run from this repository. Choose the command for the machine:
 ```bash
 sudo nixos-rebuild switch --flake '.#miguel@framework'
 sudo nixos-rebuild switch --flake '.#miguel@nitro'
-home-manager switch --flake '.#miguel@yoga'
 home-manager switch --flake '.#miguel@vm-shell'
 ```
 

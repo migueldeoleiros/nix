@@ -42,7 +42,6 @@
     #apply host configurations
     nitrosw="sudo nixos-rebuild switch --flake \"$HOME/nix-config#miguel@nitro\"";
     frameworksw="sudo nixos-rebuild switch --flake \"$HOME/nix-config#miguel@framework\"";
-    yogasw="home-manager switch --flake \"$HOME/nix-config#miguel@yoga\"";
     
     #git aliases
     gitlog="git log --decorate --color=always --pretty=tformat:\"%C(auto)%h %ce %s %d\" --graph";

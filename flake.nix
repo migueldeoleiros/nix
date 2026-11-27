@@ -115,26 +115,6 @@
         };
       };
 
-      yogaHost = {
-        hostName = "yoga";
-        mainMonitor = "eDP-1";
-        secondMonitor = "DP-2";
-        hasNvidia = false;
-        tabletOutput = "DP-8";
-        defaultScreenConfig = "screen_on_right.conf";
-        batteryId = "BAT0";
-        keyboard = {
-          layout = "us,es";
-          variant = ",";
-          options = "ctrl:nocaps,compose:ralt";
-        };
-        monitors = {
-          a = { name = "eDP-1"; resX = 1920; resY = 1200; scale = "1"; };
-          b = { name = "DP-8"; resX = 2560; resY = 1440; };
-          c = { name = "DP-1"; resX = 1920; resY = 1080; };
-        };
-      };
-
       asusLaptopHost = {
         hostName = "asus-laptop";
       };
@@ -238,18 +218,6 @@
 
       # Standalone home-manager configurations
       homeConfigurations = {
-        "miguel@yoga" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = {
-            inherit vars inputs;
-            host = yogaHost;
-          };
-          modules = [
-            nixExperimentalFeatures
-            ./hosts/yoga/home.nix
-          ];
-        };
-
         "miguel@vm-shell" = home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
           extraSpecialArgs = {
