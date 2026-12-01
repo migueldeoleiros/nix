@@ -16,13 +16,21 @@ let
     runtimeInputs = [ pkgs.codegraph ];
     text = builtins.readFile ./scripts/codegraph-mcp.sh;
   };
+  email = import ../opencode/email.nix {
+    inherit config pkgs lib;
+    agentSecretsPackage = config.miguel.agentSecrets.package;
+  } {
+    imapHost = "imap.purelymail.com";
+    smtpHost = "smtp.purelymail.com";
+  };
 in {
-  home.packages = [ codegraphMcp ];
+  home.packages = [ codegraphMcp email.wrapper ];
   _module.args.piMcpConfig = profile:
     let profileMcpConfig = mcpConfig;
     in {
     mcpServers = profileMcpConfig // {
       codegraph = profileMcpConfig.codegraph // { command = "${codegraphMcp}/bin/pi-codegraph-mcp"; };
+      email = profileMcpConfig.email // { command = "${email.wrapper}/bin/opencode-email-mcp"; };
       engram = profileMcpConfig.engram // { command = "${engramMcp profile}/bin/pi-engram-${profile}-mcp"; };
     };
   };

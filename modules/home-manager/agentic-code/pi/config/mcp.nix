@@ -14,4 +14,9 @@
     description = "Pi-profile-local Engram memory; not shared with OpenCode";
     exposure = "codemode";
   };
+  email = {
+    args = [ ];
+    description = "PurelyMail account (credentials via agent-secrets keyring)";
+    exposure = "codemode";
+  };
 }
