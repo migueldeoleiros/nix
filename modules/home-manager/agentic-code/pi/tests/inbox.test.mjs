@@ -12,7 +12,8 @@ function fakePi() {
   const handlers = {}, sent = [];
   return { handlers, sent,
     on: (n, f) => { handlers[n] = f; },
-    sendUserMessage: (t, o) => sent.push([t, o]),
+    sendMessage: (message, options) => sent.push([message, options]),
+    sendUserMessage: () => assert.fail("inbox must not impersonate the user"),
     setEditorText: () => assert.fail("editor must not be touched"),
   };
 }
@@ -34,7 +35,7 @@ test("drain delivers in order and deletes", async () => {
   await rm(dir, { recursive: true });
 });
 
-test("extension queues via steer while streaming, never editor", async () => {
+test("extension delivers visible custom messages with turn triggering and steering", async () => {
   const rt = await mkdtemp(join(tmpdir(), "inbox-rt-"));
   const env = { XDG_RUNTIME_DIR: rt, TMUX_PANE: "%7" };
   const pi = fakePi();
@@ -42,14 +43,12 @@ test("extension queues via steer while streaming, never editor", async () => {
   pi.handlers.session_start();
   const dir = join(rt, "pi-inbox", "%7");
   assert.ok(existsSync(join(dir, "pid")));
-  pi.handlers.agent_start();
   writeFileSync(join(dir, "1.json"), JSON.stringify({ from: "x", text: "yo" }));
   await new Promise(r => setTimeout(r, 300));
-  assert.deepEqual(pi.sent, [["[from x]\nyo", { deliverAs: "steer" }]]);
-  pi.handlers.agent_end();
-  writeFileSync(join(dir, "2.json"), JSON.stringify({ from: "y", text: "idle" }));
-  await new Promise(r => setTimeout(r, 300));
-  assert.equal(pi.sent[1][1], undefined);
+  assert.deepEqual(pi.sent, [[
+    { customType: "pi-send", content: "[from x]\nyo", display: true },
+    { triggerTurn: true, deliverAs: "steer" },
+  ]]);
   pi.handlers.session_shutdown();
   assert.ok(!existsSync(dir));
   await rm(rt, { recursive: true });

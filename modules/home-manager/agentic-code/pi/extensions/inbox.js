@@ -15,7 +15,7 @@ export function formatMessage(msg) {
   return `[from ${from}]\n${String(msg.text ?? "")}`;
 }
 
-// Drain *.json files in dir (sorted), deliver each via queued user message, delete.
+// Drain *.json files in dir (sorted), delete and deliver each message.
 export function drain(dir, deliver) {
   let names;
   try { names = readdirSync(dir).filter(n => n.endsWith(".json")).sort(); } catch { return 0; }
@@ -43,25 +43,25 @@ export default function (pi, env = process.env, send = (to, text) => execFile("p
   const pane = env.TMUX_PANE;
   if (!pane) return;
   const dir = join(inboxRoot(env), pane);
-  let watcher, timer, idle = true;
+  let watcher, timer;
 
   const senders = new Set(); // non-notice senders awaiting a done notice
   const reported = new Set(); // senders pi-sent to during this turn
   const deliver = (text, msg) => {
     if (msg && !isNotice(msg.text) && msg.from) senders.add(String(msg.from));
     // Queued: steer while streaming, immediate turn when idle. Never writes to the editor.
-    pi.sendUserMessage(text, idle ? undefined : { deliverAs: "steer" });
+    pi.sendMessage({ customType: "pi-send", content: text, display: true }, {
+      triggerTurn: true, deliverAs: "steer",
+    });
   };
   const pump = () => drain(dir, deliver);
 
-  pi.on("agent_start", () => { idle = false; });
   pi.on("tool_call", event => {
     const cmd = event?.input?.command;
     if (!cmd) return;
     for (const s of senders) if (sendsTo(cmd, s)) reported.add(s);
   });
   pi.on("agent_end", () => {
-    idle = true;
     const todo = [...senders].filter(s => !reported.has(s));
     senders.clear(); reported.clear();
     for (const s of todo) {
