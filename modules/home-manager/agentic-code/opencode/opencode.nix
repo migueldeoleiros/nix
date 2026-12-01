@@ -88,16 +88,28 @@ let
     '';
   };
 
-  giteaMcp = pkgs.writeShellApplication {
-    name = "opencode-gitea-mcp";
-    text = ''
-      set +x
-      exec ${agentSecrets}/bin/agent-secrets exec \
-        --env-line GITEA_HOST=gitea-url \
-        --env-line GITEA_ACCESS_TOKEN=gitea-token -- \
-        ${pkgs.gitea-mcp-server}/bin/gitea-mcp -transport stdio
-    '';
-  };
+  makeGiteaMcp = server:
+    let
+      name = "opencode-${server}-mcp";
+      wrapper = pkgs.writeShellApplication {
+        inherit name;
+        text = ''
+          set +x
+          exec ${agentSecrets}/bin/agent-secrets exec \
+            --env-line GITEA_HOST=${server}-url \
+            --env-line GITEA_ACCESS_TOKEN=${server}-token -- \
+            ${pkgs.gitea-mcp-server}/bin/gitea-mcp -transport stdio
+        '';
+      };
+    in {
+      mcp = {
+        type = "local";
+        disabled = false;
+        command = [ "${wrapper}/bin/${name}" ];
+        timeout = { catalog = 60000; execution = 60000; };
+      };
+      packages = [ wrapper ];
+    };
 
   sonarqubeMcp = pkgs.writeShellApplication {
     name = "opencode-sonarqube-mcp";
@@ -113,6 +125,17 @@ let
       export SONARQUBE_URL SONARQUBE_TOKEN
       exec docker run --init --rm --network=host -i \
         -e SONARQUBE_TOKEN -e SONARQUBE_URL mcp/sonarqube
+    '';
+  };
+
+  grafanaMcp = pkgs.writeShellApplication {
+    name = "opencode-grafana-mcp";
+    text = ''
+      set +x
+      exec ${agentSecrets}/bin/agent-secrets exec \
+        --env-line GRAFANA_URL=grafana-merlin-url \
+        --env-line GRAFANA_SERVICE_ACCOUNT_TOKEN=grafana-merlin-service-account-token \
+        -- ${pkgs.mcp-grafana}/bin/mcp-grafana --transport stdio --disable-write
     '';
   };
 
@@ -138,10 +161,10 @@ let
 
   # Definitions and supporting packages live together; profiles only select names.
   mcpRegistryFor = profile: {
-    gitea = let wrapper = giteaMcp; in {
-      mcp = { type = "local"; disabled = false; command = [ "${wrapper}/bin/opencode-gitea-mcp" ]; timeout = { catalog = 60000; execution = 60000; }; };
-      packages = [ pkgs.tea wrapper ];
+    gitea = let server = makeGiteaMcp "gitea"; in server // {
+      packages = [ pkgs.tea ] ++ server.packages;
     };
+    "new-gitea" = makeGiteaMcp "new-gitea";
     sonarqube = {
       mcp = {
         type = "local";
@@ -150,6 +173,15 @@ let
         timeout = { catalog = 60000; execution = 60000; };
       };
       packages = [ sonarqubeMcp ];
+    };
+    grafana = {
+      mcp = {
+        type = "local";
+        disabled = false;
+        command = [ "${grafanaMcp}/bin/opencode-grafana-mcp" ];
+        timeout = { catalog = 60000; execution = 60000; };
+      };
+      packages = [ grafanaMcp ];
     };
     trivy = {
       mcp = { type = "local"; disabled = false; command = [ "opencode-trivy-mcp" ]; timeout = { catalog = 120000; execution = 120000; }; };

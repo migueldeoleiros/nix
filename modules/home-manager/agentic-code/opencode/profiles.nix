@@ -10,11 +10,14 @@ let
 in {
   merlin = {
     gitea = {
-      permissions = [ { action = "gitea_*"; resource = "*"; effect = "allow"; } ];
+      permissions = [
+        { action = "gitea_*"; resource = "*"; effect = "allow"; }
+        { action = "new-gitea_*"; resource = "*"; effect = "allow"; }
+      ];
     };
     managedConfig = builtins.fromJSON (builtins.readFile (builtins.fetchurl {
       url = "https://llm.merlinsoftware.es/.well-known/opencode/managed-v1.json";
-      sha256 = "1mh4ijb5d9n0q8115plkm92zj3bxbzib0izl4x34xy5bxsr4j5wi";
+      sha256 = "0rrm8gshrisiy0s8v0w72cnf4kq5sas39p900015xic2ala39fis";
     }));
     enabledAgents = commonAgents ++ [ "gitea-repo" ];
     commands = commonCommands;
@@ -23,7 +26,7 @@ in {
       "gitea-release-changelog" "sonarqube-review"
     ];
     externalModels = true; # Agents inherit the managed default rather than custom model routes.
-    mcp = [ "gitea" "sonarqube" "trivy" "engram" "codegraph" "context7" ]
+    mcp = [ "gitea" "new-gitea" "sonarqube" "grafana" "trivy" "engram" "codegraph" "context7" ]
       ++ lib.optional hrMerlinContextEnabled "hr-merlin-context";
     plugins = commonPlugins;
   };
