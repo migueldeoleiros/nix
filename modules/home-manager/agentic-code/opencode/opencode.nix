@@ -261,6 +261,8 @@ let
       else if invalidCommands != { } then
         throw "OpenCode ${profile} profile commands target unselected agents: ${lib.concatStringsSep ", " (builtins.attrNames invalidCommands)}"
       else { inherit agents commands skills; });
+  defaultInstructionsPath = profile:
+    "${profileConfigDirectory profile}/default-instructions.md";
   opencodeConfigFor = profile:
     let
       profileRoutes = profileFor profile;
@@ -314,6 +316,7 @@ let
       };
     in sharedConfig // {
       plugins = profileRoutes.plugins;
+      instructions = [ (defaultInstructionsPath profile) ];
       mcp.servers = lib.mapAttrs (_: server:
         server.mcp // lib.optionalAttrs (server.mcp.type == "local") {
           # MCP tools keep their normal data roots, not OpenCode's private roots.
@@ -331,7 +334,11 @@ let
     in if profile != "merlin" then local else
       let managed = profiles.merlin.managedConfig;
       # Managed settings win collisions; keep every managed plugin spec and its options.
-      in local // managed // { plugins = (managed.plugins or []) ++ local.plugins; };
+      in local // managed // {
+        plugins = (managed.plugins or []) ++ local.plugins;
+        # Shallow merge replaces lists; keep managed and local instructions.
+        instructions = (managed.instructions or []) ++ local.instructions;
+      };
 
   profilePackages = profile: with pkgs;
     [ nodejs opencodeCandidateId ]
@@ -446,6 +453,14 @@ let
         value = {
           text = builtins.toJSON (configWithManagedDefaults profile);
           target = ".config/${profilePath.directory}/${profilePath.filename}";
+          force = true;
+        };
+      }
+      {
+        name = "opencode-${profile}.default-instructions";
+        value = {
+          source = sharedAssets + "/default-instructions.md";
+          target = ".config/${profilePath.directory}/default-instructions.md";
           force = true;
         };
       }

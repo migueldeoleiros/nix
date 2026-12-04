@@ -94,6 +94,15 @@ let
         };
       }
     ]
+    ++ [{
+      # Pi loads <agent-dir>/AGENTS.md as user-wide context; no other managed AGENTS.md exists.
+      name = "pi-${profile}.agents-md";
+      value = {
+        source = sharedAssets + "/default-instructions.md";
+        target = "${root}/AGENTS.md";
+        force = true;
+      };
+    }]
     ++ lib.optional (selections ? models) {
       name = "pi-${profile}.models";
       value = {
