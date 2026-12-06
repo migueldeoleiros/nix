@@ -162,6 +162,15 @@ let
         force = true;
       };
     }]
+    ++ lib.optional extensions.asker {
+      # Marks the workmux window as waiting while a pi-asker question is open.
+      name = "pi-${profile}.extension.workmux-waiting";
+      value = {
+        source = ./extensions/workmux-waiting.js;
+        target = "${root}/extensions/workmux-waiting.js";
+        force = true;
+      };
+    }
     ++ lib.optional extensions.inbox {
       name = "pi-${profile}.extension.inbox";
       value = {
