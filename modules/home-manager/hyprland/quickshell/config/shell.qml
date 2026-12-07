@@ -46,6 +46,7 @@ ShellRoot {
     IpcHandler {
         target: "bar"
         function toggle(): void { root.hidden = !root.hidden; }
+        function reload(): void { Quickshell.reload(true); }
     }
 
     IpcHandler {
@@ -92,6 +93,10 @@ ShellRoot {
             }
 
             Toast {
+                screen: scope.modelData
+            }
+
+            Osd {
                 screen: scope.modelData
             }
         }

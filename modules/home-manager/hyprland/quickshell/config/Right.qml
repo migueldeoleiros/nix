@@ -106,7 +106,8 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
-        readonly property real vol: audio?.volume ?? 0
+        // Cube root of PipeWire's linear amplitude, the scale wpctl uses.
+        readonly property real vol: audio ? Math.cbrt(audio.volume) : 0
         color: "white"
         font.family: root.iconFont
         font.pixelSize: 18
@@ -116,7 +117,7 @@ Row {
             anchors.fill: parent
             onWheel: wheel => {
                 const a = parent.audio;
-                if (a) a.volume = Math.max(0, Math.min(1, a.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)));
+                if (a) a.volume = Math.pow(Math.max(0, Math.min(1, Math.cbrt(a.volume) + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))), 3);
             }
             onClicked: {
                 const a = parent.audio;
