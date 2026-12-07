@@ -1,4 +1,0 @@
-#!/bin/sh
-
-timeout 0.3s amixer get Master 2>/dev/null \
-  | awk '/\[on\]/ {print "on"; found = 1; exit} END {if (!found) print "off"}'

@@ -36,8 +36,8 @@ local function move_current_workspace_to_next_monitor()
 end
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dunst")
-    refresh_monitor_bar()
+    -- The bar is also the notification daemon (dunst is disabled).
+    hl.exec_cmd("quickshell -c bar")
     hl.exec_cmd("emacs --daemon")
     hl.exec_cmd("pypr")
     hl.exec_cmd("syncthing")
@@ -124,7 +124,7 @@ hl.layer_rule({
     match = { namespace = "gtk-layer-shell" },
     blur = true,
     -- Handy's rounded overlay uses this namespace too. Do not blur its
-    -- transparent rectangular canvas outside the visible pill (also suits Eww).
+    -- transparent rectangular canvas outside the visible pill.
     ignore_alpha = 0.2,
 })
 
@@ -167,7 +167,7 @@ hl.bind(mod .. " + W", exec("zen"))
 hl.bind(mod .. " + E", exec("emacsclient --create-frame"))
 hl.bind(mod .. " + F1", exec("bash " .. config_dir .. "/scripts/wallpaper_menu.sh"))
 hl.bind(mod .. " + N", exec('vicinae toggle --query "Wifi Commander"'))
-hl.bind(mod .. " + SHIFT + N", exec("~/.config/eww/scripts/notifications toggle"))
+hl.bind(mod .. " + SHIFT + N", exec("quickshell ipc -c bar call notifications toggleMute"))
 hl.bind(mod .. " + A", exec("hyprctl switchxkblayout at-translated-set-2-keyboard next & hyprctl switchxkblayout evision-usb-device next"))
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + Space", exec("vicinae open"))
@@ -176,7 +176,7 @@ hl.bind(mod .. " + SHIFT + Return", exec("pypr toggle term"))
 hl.bind(mod .. " + M", exec("pypr toggle music"))
 hl.bind(mod .. " + CTRL + Q", exec("vicinae 'vicinae://launch/@leonkohli/vicinae-extension-process-manager-0/processes?toggle=true'"))
 hl.bind("Print", exec("wayshot --clipboard ~/pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).jpg -g"))
-hl.bind(mod .. " + B", exec("eww kill || bash " .. config_dir .. "/scripts/open_bar.sh"), { release = true })
+hl.bind(mod .. " + B", exec("quickshell ipc -c bar call bar toggle || quickshell -c bar"), { release = true })
 
 hl.bind("XF86AudioPlay", exec("playerctl play-pause"))
 hl.bind("XF86AudioStop", exec("playerctl stop"))

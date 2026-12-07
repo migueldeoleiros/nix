@@ -2,15 +2,20 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 ShellRoot {
     id: root
 
-    // Same selection eww uses: "<target connector>\n<{connector: role}>".
+    // Which display gets the bar and each display's role, from Hyprland's Lua
+    // config (monitor_bar_state): "<target connector>\n<{connector: role}>".
     property string target: ""
     property var roles: ({})
+    // Super+B hides the bar and gives its space back.
+    property bool hidden: false
 
     Process {
+        id: state
         running: true
         command: ["hyprctl", "repl", "return monitor_bar_state()"]
         stdout: StdioCollector {
@@ -23,8 +28,33 @@ ShellRoot {
         }
     }
 
+    // Follow monitor changes. The short wait lets Hyprland's Lua config settle first.
+    Timer {
+        id: refresh
+        interval: 300
+        onTriggered: if (!state.running) state.running = true; else refresh.restart()
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name.startsWith("monitor") || event.name === "configreloaded") refresh.restart();
+        }
+    }
+
+    // Driven by Hyprland keybinds: quickshell ipc -c bar call <target> <function>
+    IpcHandler {
+        target: "bar"
+        function toggle(): void { root.hidden = !root.hidden; }
+    }
+
+    IpcHandler {
+        target: "notifications"
+        function toggleMute(): void { Notifs.toggleDnd(); }
+    }
+
     Variants {
-        model: Quickshell.screens.filter(s => s.name === root.target)
+        model: root.hidden ? [] : Quickshell.screens.filter(s => s.name === root.target)
 
         Scope {
             id: scope

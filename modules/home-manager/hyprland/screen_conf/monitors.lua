@@ -1,6 +1,5 @@
 -- Native monitor roles: no watcher, generated runtime files, or connector IDs.
 local config_dir = os.getenv("HOME") .. "/.config/hypr"
-local last_bar
 
 local function connected_monitors()
     local monitors, seen = {}, {}
@@ -67,11 +66,7 @@ function slot_monitor(output, settings)
     end
 end
 
-local function shell_quote(value)
-    return "'" .. value:gsub("'", "'\\''") .. "'"
-end
-
--- Also queried by the existing bar script, so queued requests use current state.
+-- Queried by the Quickshell bar (hyprctl repl) to pick its display and monitor roles.
 function monitor_bar_state()
     local visible, colors = {}, {}
     for _, monitor in ipairs(hl.get_monitors()) do
@@ -97,27 +92,9 @@ function monitor_bar_state()
     return target .. "\n" .. roles
 end
 
--- One native timer coalesces the intermediate events from docks/mirror changes.
-local bar_timer
-bar_timer = hl.timer(function()
-    bar_timer:set_enabled(false)
-    local state = monitor_bar_state()
-    if state == last_bar then return end
-    last_bar = state
-    hl.exec_cmd("bash " .. shell_quote(config_dir .. "/scripts/open_bar.sh"))
-end, { timeout = 250, type = "repeat" })
-bar_timer:set_enabled(false)
-
-function refresh_monitor_bar()
-    bar_timer:set_timeout(250)
-end
-
 local function hotplug()
-    last_bar = nil
     dofile(config_dir .. "/screen_conf/screen.lua")
 end
 
 hl.on("monitor.added", hotplug)
 hl.on("monitor.removed", hotplug)
-hl.on("monitor.layout_changed", refresh_monitor_bar)
-hl.on("config.reloaded", refresh_monitor_bar)

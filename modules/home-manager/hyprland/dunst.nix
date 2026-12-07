@@ -1,8 +1,10 @@
 { pkgs, ... }:
 
 {
+  # Disabled: the Quickshell bar is the notification daemon now. Settings are
+  # kept so dunst can be switched back on (also set Config.notifBackend).
   services.dunst = {
-    enable = true;
+    enable = false;
     settings = {
       global = {
         follow = "mouse";
