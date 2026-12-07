@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# Prints "<heading> (<start time>)" while an org task is clocked in, nothing otherwise.
+timeout 0.5s emacsclient --eval '
+(if (and (fboundp '\''org-clocking-p) (org-clocking-p))
+    (format "%s (%s)"
+            org-clock-heading
+            (org-format-time-string "%H:%M" org-clock-start-time))
+  "")' 2>/dev/null | sed 's/^"//;s/"$//'

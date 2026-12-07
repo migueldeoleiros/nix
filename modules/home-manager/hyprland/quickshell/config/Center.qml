@@ -1,11 +1,10 @@
 import QtQuick
 import Quickshell
 
-// The clock sits at the exact center. The mute bell hangs off its right side.
-Item {
+// Clock, current task and bell are centered together as one group.
+// The group re-centers smoothly when the task appears or goes away.
+Row {
     id: root
-    implicitWidth: clockText.implicitWidth
-    implicitHeight: clockText.implicitHeight
 
     SystemClock {
         id: clock
@@ -14,6 +13,7 @@ Item {
 
     Text {
         id: clockText
+        anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatTime(clock.date, "HH:mm")
         color: "white"
         font.family: "Roboto"
@@ -27,11 +27,17 @@ Item {
         }
     }
 
+    // Between the clock and the bell. Takes no space while idle.
+    Task {
+        id: task
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     Text {
         id: bell
-        anchors.left: clockText.right
-        anchors.leftMargin: 18
-        anchors.verticalCenter: clockText.verticalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        // The gap to whatever is on its left.
+        leftPadding: 18
         text: Notifs.dnd ? "󰂛" : "󰂚"
         color: "white"
         font.family: "SauceCodePro Nerd Font"
