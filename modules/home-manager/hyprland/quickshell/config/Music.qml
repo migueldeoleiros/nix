@@ -5,14 +5,18 @@ import Quickshell.Services.Mpris
 
 // The player to show. It follows whatever plays. After a pause it stays
 // (so one click can resume) until the player closes or it has been paused 10 minutes.
+// Only players with a known track length count. Browsers report hover previews
+// and leftover sessions without one, and a real video with one.
 Singleton {
     id: root
 
     property var current: null
     property bool expired: false
 
-    readonly property var playingPlayer: Mpris.players.values.find(p => p.isPlaying) ?? null
-    readonly property var player: !expired && current && Mpris.players.values.includes(current) ? current : null
+    function real(p) { return p.lengthSupported && p.length > 0; }
+
+    readonly property var playingPlayer: Mpris.players.values.find(p => p.isPlaying && real(p)) ?? null
+    readonly property var player: !expired && current && Mpris.players.values.includes(current) && real(current) ? current : null
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string text: {
         if (!player || !player.trackTitle) return "";
