@@ -27,9 +27,9 @@ Row {
         }
     }
 
-    // Between the clock and the bell. Takes no space while idle.
-    Task {
-        id: task
+    // Task or music, between the clock and the bell. Takes no space while idle.
+    Activity {
+        id: activity
         anchors.verticalCenter: parent.verticalCenter
     }
 

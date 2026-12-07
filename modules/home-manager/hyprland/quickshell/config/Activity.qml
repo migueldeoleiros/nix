@@ -2,14 +2,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Current org-mode task. Takes no space until a task is clocked in.
+// Current org-mode task, or the playing track when there is no task.
+// Takes no space while neither exists. While music plays, the icon is the
+// animated wave, even next to a task. A paused player keeps a flat wave (when
+// there is no task) so a click can resume it.
 Item {
     id: root
 
-    property string text: ""
+    property string taskText: ""
+    readonly property string text: taskText !== "" ? taskText : Music.text
     // Keeps the last text on screen while the widget slides away.
     property string shownText: ""
     readonly property bool active: text !== ""
+    readonly property bool showWave: Music.playing || (taskText === "" && Music.player !== null)
     onTextChanged: if (text !== "") shownText = text
 
     // Leading 18 px is the gap after the clock.
@@ -30,12 +35,25 @@ Item {
         x: 18
         spacing: 6
 
-        Text {
+        Item {
+            width: 16
+            height: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: "󰔛"
-            color: "white"
-            font.family: "SauceCodePro Nerd Font"
-            font.pixelSize: 16
+
+            Text {
+                anchors.centerIn: parent
+                visible: !root.showWave
+                text: "󰔛"
+                color: "white"
+                font.family: "SauceCodePro Nerd Font"
+                font.pixelSize: 16
+            }
+
+            MusicIcon {
+                anchors.centerIn: parent
+                visible: root.showWave
+                playing: Music.playing
+            }
         }
 
         // Long names are cut off. Hovering slides the text to reveal the end.
@@ -78,8 +96,9 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        // A task opens in Emacs. Otherwise the click plays or pauses the music.
         enabled: root.active
-        onClicked: open.running = true
+        onClicked: root.taskText !== "" ? open.running = true : Music.toggle()
     }
 
     Process {
@@ -91,7 +110,7 @@ Item {
         id: poll
         command: ["sh", Quickshell.shellPath("scripts/org-clock")]
         stdout: StdioCollector {
-            onStreamFinished: root.text = text.trim()
+            onStreamFinished: root.taskText = text.trim()
         }
     }
 
