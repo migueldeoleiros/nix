@@ -207,6 +207,17 @@ let
         force = true;
       };
     }
+    ++ lib.optional (builtins.elem profile [ "personal" "inditex" ]) {
+      name = "pi-${profile}.extension.search-history";
+      value = {
+        source = pkgs.writeText "search-history.js" (builtins.replaceStrings
+          [ ''"@PROFILE_SESSION_ROOT@"'' ]
+          [ (builtins.toJSON "${config.xdg.dataHome}/pi/${profile}/sessions") ]
+          (builtins.readFile ./extensions/search-history.js));
+        target = "${root}/extensions/search-history.js";
+        force = true;
+      };
+    }
     ++ lib.optional (selections.aicontext or false) {
       name = "pi-${profile}.extension.aicontext-mcp";
       value = {

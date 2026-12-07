@@ -58,6 +58,11 @@ let
     runtimeInputs = [ pkgs.coreutils pkgs.tmux pkgs.jq ];
     text = builtins.readFile ./scripts/pi-send.sh;
   };
+  piDispatch = pkgs.writeShellApplication {
+    name = "pi-dispatch";
+    runtimeInputs = [ pkgs.coreutils pkgs.tmux ];
+    text = builtins.readFile ./scripts/pi-dispatch.sh;
+  };
 in {
-  home.packages = [ piSend ] ++ lib.optional (!singleProfile) profileSelector ++ map launcher cfg.enabledProfiles;
+  home.packages = [ piSend piDispatch ] ++ lib.optional (!singleProfile) profileSelector ++ map launcher cfg.enabledProfiles;
 }

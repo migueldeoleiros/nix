@@ -28,13 +28,11 @@ Pi sessions start as `assistant` unless the workmux agent entry sets a role. Pic
 | Planning, specs | `pi-<profile>-plan` |
 | Review, audit | `pi-<profile>-reviewer` |
 
-`<profile>` is the current pi profile (personal, inditex). Example: `workmux add fix-auth -b -a pi-personal-build -P prompt.md`.
+`<profile>` is the current pi profile (personal, inditex). Example: `pi-dispatch prompt.md add fix-auth -b -a pi-personal-build`.
 
 ## Reporting back
 
-Every dispatched task prompt must end with a return line so the worktree agent reports without being asked:
-
-> When finished, run `pi-send <my-window> "<summary>"` (my-window = your own tmux window name, from `tmux display-message -p '#W'`).
+Use `pi-dispatch <prompt-file> <add|open> <workmux arguments...>` for Pi task prompts. It appends `pi-send` instructions for blockers and results, addressed to your tmux pane ID. It refuses to dispatch without a live source pane.
 
 Tell the user when a worker reports; do not poll.
 
@@ -317,7 +315,7 @@ step. This cleans up the worktree, tmux window, and branch.
 ### Delegating tasks
 
 Use `/worktree` to spin off tasks into parallel worktree agents. The
-agent writes a prompt file and runs `workmux add -b -P <file>`.
+agent writes a prompt file and runs `pi-dispatch <file> add <branch> -b -a pi-<profile>-<role>`.
 
 For full lifecycle orchestration (spawn, monitor, merge), use
 `/coordinator`.
@@ -335,7 +333,7 @@ when it does not exist, so do not bootstrap it with `tmux new-window` or
 
 ```bash
 # Run with the command working directory set to <project-path>
-workmux add <branch> -b -P <prompt-file> --parent-session <session>
+pi-dispatch <prompt-file> add <branch> -b -a pi-<profile>-<role> --parent-session <session>
 ```
 
 Use `--target-name <name>` only when the managed tmux target needs a name that

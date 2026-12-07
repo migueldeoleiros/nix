@@ -35,7 +35,7 @@ monitor them, send instructions, and trigger merges.
 
 For each task, first check whether an earlier agent handled related work (see
 "Follow-up Work"). Reuse that session when available. For an independent task,
-write a prompt file then run `workmux add`. You are a dispatcher. Do NOT read
+write a prompt file then run `pi-dispatch <prompt-file> add` with the workmux arguments. You are a dispatcher. Do NOT read
 source files, edit code, or implement tasks yourself.
 
 **Agent role (pi):** always pass `-a pi-<profile>-<role>` (e.g. `pi-personal-build`); the default agent starts as `assistant`.
@@ -49,7 +49,7 @@ source files, edit code, or implement tasks yourself.
 
 **Prompt file rules:**
 
-- Append a return line to EVERY task prompt: When finished, run `pi-send <my-window> "<summary>"` (my-window = your own tmux window name, from `tmux display-message -p '#W'`).
+- Use `pi-dispatch` for every Pi task prompt. It appends the return instructions with the coordinator’s tmux pane ID.
   Workers report via `pi-send`; treat that as a completion signal, then still verify with `workmux status`/`capture` before merging.
 
 - Self-contained with full context (agents cannot see your conversation)
@@ -76,8 +76,8 @@ Write API tests...
 EOF
 
 # Step 2: Spawn all agents (in parallel, after ALL files exist)
-workmux add auth-module -b -a pi-personal-build -P "$tmpfile_a"
-workmux add api-tests -b -a pi-personal-build -P "$tmpfile_b"
+pi-dispatch "$tmpfile_a" add auth-module -b -a pi-personal-build
+pi-dispatch "$tmpfile_b" add api-tests -b -a pi-personal-build
 ```
 
 If `workmux add` reports that it cannot determine the tmux session for window
@@ -251,9 +251,9 @@ For improvements or corrections to earlier work, reuse the original agent sessio
 
 - **Agent running:** `workmux send auth-module -f followup.md`
 - **Worktree exists, window closed:**
-  `workmux open auth-module --continue -P followup.md`
+  `pi-dispatch followup.md open auth-module --continue`
 - **Worktree removed:**
-  `workmux add auth-module --name auth-module --continue -b -P followup.md`
+  `pi-dispatch followup.md add auth-module --name auth-module --continue -b`
 
 Use the same worktree name. In the follow-up prompt, state whether the earlier
 work is merged. Resume the normal monitor, review, and merge
@@ -266,9 +266,9 @@ Spawn multiple agents, then review and merge each one as soon as it finishes:
 ```bash
 # 1. Write ALL prompt files first (see "Spawn Agents" above)
 # 2. Spawn agents in background
-workmux add auth-module -b -P "$tmpfile_auth"
-workmux add api-tests -b -P "$tmpfile_tests"
-workmux add docs-update -b -P "$tmpfile_docs"
+pi-dispatch "$tmpfile_auth" add auth-module -b
+pi-dispatch "$tmpfile_tests" add api-tests -b
+pi-dispatch "$tmpfile_docs" add docs-update -b
 
 # 3. Confirm they started
 workmux wait auth-module api-tests docs-update --status working --timeout 120
