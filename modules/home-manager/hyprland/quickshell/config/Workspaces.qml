@@ -31,8 +31,9 @@ Item {
         }
     }
 
+    // Not named "focus": inside a slot that would resolve to Item.focus.
     Process {
-        id: focus
+        id: switcher
     }
 
     Repeater {
@@ -73,9 +74,10 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    focus.command = ["hyprctl", "dispatch", `hl.dsp.focus({ workspace = ${slot.wsId} })`];
-                    focus.running = true;
+                    switcher.command = ["hyprctl", "dispatch", `hl.dsp.focus({ workspace = ${slot.wsId} })`];
+                    switcher.running = true;
                 }
             }
         }
