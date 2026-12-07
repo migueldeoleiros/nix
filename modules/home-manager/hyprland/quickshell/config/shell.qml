@@ -25,29 +25,43 @@ ShellRoot {
     Variants {
         model: Quickshell.screens.filter(s => s.name === root.target)
 
-        PanelWindow {
+        Scope {
+            id: scope
             required property var modelData
-            screen: modelData
 
-            anchors { top: true; left: true; right: true }
-            implicitHeight: 40
-            color: "black"
+            PanelWindow {
+                id: bar
+                screen: scope.modelData
 
-            Workspaces {
-                anchors.left: parent.left
-                anchors.leftMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                roles: root.roles
+                anchors { top: true; left: true; right: true }
+                implicitHeight: 40
+                color: "black"
+
+                Workspaces {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    roles: root.roles
+                }
+
+                Center {
+                    anchors.centerIn: parent
+                }
+
+                Right {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
 
-            Center {
-                anchors.centerIn: parent
+            Panel {
+                screen: scope.modelData
+                extraWindows: [bar]
             }
 
-            Right {
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
+            Toast {
+                screen: scope.modelData
             }
         }
     }
