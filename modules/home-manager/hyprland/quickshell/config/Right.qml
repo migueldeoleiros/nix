@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
@@ -25,6 +26,12 @@ Row {
                 width: 20
                 height: 20
                 sourceSize: Qt.size(20, 20)
+
+                // Grayscale keeps each icon's detail but drops its colors.
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    saturation: -1.0
+                }
 
                 QsMenuAnchor {
                     id: menu
