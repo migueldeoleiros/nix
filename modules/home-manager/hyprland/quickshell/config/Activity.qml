@@ -20,12 +20,13 @@ Item {
     // The music popup opens from the track (icon and label), or from the wave
     // alone while a task takes the label. The leading gap never triggers it.
     readonly property bool musicEligible: Music.player !== null && (taskText === "" ? active : Music.playing)
-    readonly property bool musicHover: iconHover.hovered || labelHover.hovered
+    readonly property bool musicHover: iconHover.hovered || rowHover.hovered
     onMusicHoverChanged: Ui.musicHovered = musicHover
 
     // Leading 18 px is the gap after the clock.
     width: active ? 18 + row.implicitWidth : 0
-    height: row.implicitHeight
+    // As tall as the bar, so the hover areas reach its top and bottom edges.
+    height: 40
     opacity: active ? 1 : 0
     clip: true
 
@@ -40,10 +41,17 @@ Item {
         id: row
         x: 18
         spacing: 6
+        height: root.height
+
+        // Icon and label, without the leading gap.
+        HoverHandler {
+            id: rowHover
+            enabled: root.musicEligible && root.taskText === ""
+        }
 
         Item {
             width: 16
-            height: 16
+            height: root.height
             anchors.verticalCenter: parent.verticalCenter
 
             Text {
@@ -72,16 +80,13 @@ Item {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 240)
+            height: root.height
+            verticalAlignment: Text.AlignVCenter
             text: root.shownText
             color: "white"
             font.family: "Roboto"
             font.pixelSize: 14
             elide: Text.ElideRight
-
-            HoverHandler {
-                id: labelHover
-                enabled: root.musicEligible && root.taskText === ""
-            }
         }
     }
 

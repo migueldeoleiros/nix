@@ -27,7 +27,11 @@ Row {
         MouseArea {
             id: clockArea
             anchors.fill: parent
-            anchors.margins: -8
+            // Reaches the full bar height, up to the screen edge.
+            anchors.leftMargin: -8
+            anchors.rightMargin: -8
+            anchors.topMargin: -12
+            anchors.bottomMargin: -12
             hoverEnabled: true
             onClicked: Ui.togglePin()
         }
@@ -52,6 +56,8 @@ Row {
         MouseArea {
             id: bellArea
             anchors.fill: parent
+            anchors.topMargin: -12
+            anchors.bottomMargin: -12
             hoverEnabled: true
             onClicked: Ui.togglePin()
         }
