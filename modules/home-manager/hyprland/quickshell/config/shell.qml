@@ -61,6 +61,8 @@ ShellRoot {
             id: scope
             required property var modelData
 
+            Component.onDestruction: Ui.reset()
+
             PanelWindow {
                 id: bar
                 screen: scope.modelData

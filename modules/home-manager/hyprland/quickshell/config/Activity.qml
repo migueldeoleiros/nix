@@ -17,6 +17,12 @@ Item {
     readonly property bool showWave: Music.playing || (taskText === "" && Music.player !== null)
     onTextChanged: if (text !== "") shownText = text
 
+    // The music popup opens from the track (icon and label), or from the wave
+    // alone while a task takes the label. The leading gap never triggers it.
+    readonly property bool musicEligible: Music.player !== null && (taskText === "" ? active : Music.playing)
+    readonly property bool musicHover: iconHover.hovered || labelHover.hovered
+    onMusicHoverChanged: Ui.musicHovered = musicHover
+
     // Leading 18 px is the gap after the clock.
     width: active ? 18 + row.implicitWidth : 0
     height: row.implicitHeight
@@ -54,44 +60,29 @@ Item {
                 visible: root.showWave
                 playing: Music.playing
             }
-        }
 
-        // Long names are cut off. Hovering slides the text to reveal the end.
-        Item {
-            id: label
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(full.implicitWidth, 240)
-            height: full.implicitHeight
-            clip: true
-
-            readonly property real overflow: Math.max(0, full.implicitWidth - width)
-            // Stays true until the text has slid back, so it is not elided mid-slide.
-            property bool expanded: false
-
-            Text {
-                id: full
-                width: label.expanded ? implicitWidth : label.width
-                x: hover.hovered ? -label.overflow : 0
-                text: root.shownText
-                color: "white"
-                font.family: "Roboto"
-                font.pixelSize: 14
-                elide: label.expanded ? Text.ElideNone : Text.ElideRight
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: Math.max(250, label.overflow * 18)
-                        easing.type: Easing.InOutSine
-                        onRunningChanged: if (!running && !hover.hovered) label.expanded = false
-                    }
-                }
+            HoverHandler {
+                id: iconHover
+                enabled: root.musicEligible
             }
         }
-    }
 
-    HoverHandler {
-        id: hover
-        onHoveredChanged: if (hovered) label.expanded = true
+        // Long names are cut off. The music popup shows the full text.
+        Text {
+            id: label
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, 240)
+            text: root.shownText
+            color: "white"
+            font.family: "Roboto"
+            font.pixelSize: 14
+            elide: Text.ElideRight
+
+            HoverHandler {
+                id: labelHover
+                enabled: root.musicEligible && root.taskText === ""
+            }
+        }
     }
 
     MouseArea {

@@ -3,7 +3,7 @@ import QtQuick
 // Popup for a new notification. Important ones stay until clicked.
 Island {
     id: toast
-    shown: Notifs.popup !== null && !Ui.panelOpen
+    shown: Notifs.popup !== null && Ui.card === ""
     cardWidth: 420
     cardHeight: topInset + inner.height + 12
 

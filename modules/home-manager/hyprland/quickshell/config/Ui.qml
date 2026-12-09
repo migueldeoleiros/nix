@@ -3,26 +3,43 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    property bool panelOpen: false
+    // Which hover card is open: "" (none), "panel" (calendar + notifications) or "music".
+    property string card: ""
+    readonly property bool panelOpen: card === "panel"
 
-    // The panel stays open while the pointer is over the clock, the bell or the
-    // panel itself. The short delay bridges the gaps between them.
-    property bool triggerHovered: false
-    property bool panelHovered: false
-    readonly property bool wantOpen: triggerHovered || panelHovered
+    // A card stays open while the pointer is over its trigger or the card.
+    // The short delay bridges the gaps between them. Entering a trigger
+    // switches the card straight away.
+    property bool clockHovered: false
+    property bool musicHovered: false
+    property bool cardHovered: false
+    readonly property bool wantOpen: clockHovered || musicHovered || cardHovered
 
-    onWantOpenChanged: {
-        if (wantOpen) {
-            closeDelay.stop();
-            panelOpen = true;
-        } else {
-            closeDelay.restart();
-        }
+    function open(name) {
+        closeDelay.stop();
+        card = name;
     }
+
+    function settle() {
+        if (!wantOpen) closeDelay.restart();
+    }
+
+    // Clears everything when the bar goes away, since this outlives it.
+    function reset() {
+        closeDelay.stop();
+        clockHovered = false;
+        musicHovered = false;
+        cardHovered = false;
+        card = "";
+    }
+
+    onClockHoveredChanged: clockHovered ? open("panel") : settle()
+    onMusicHoveredChanged: musicHovered ? open("music") : settle()
+    onCardHoveredChanged: cardHovered ? closeDelay.stop() : settle()
 
     Timer {
         id: closeDelay
         interval: 200
-        onTriggered: if (!Ui.wantOpen) Ui.panelOpen = false
+        onTriggered: if (!Ui.wantOpen) Ui.card = ""
     }
 }

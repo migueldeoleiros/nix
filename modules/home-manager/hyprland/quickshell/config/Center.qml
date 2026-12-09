@@ -6,6 +6,9 @@ import Quickshell
 Row {
     id: root
 
+    readonly property bool hovered: clockArea.containsMouse || bellArea.containsMouse
+    onHoveredChanged: Ui.clockHovered = hovered
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -22,10 +25,10 @@ Row {
         font.pixelSize: 17
 
         MouseArea {
+            id: clockArea
             anchors.fill: parent
             anchors.margins: -8
             hoverEnabled: true
-            onContainsMouseChanged: Ui.triggerHovered = containsMouse
         }
     }
 
@@ -46,9 +49,9 @@ Row {
         font.pixelSize: 18
 
         MouseArea {
+            id: bellArea
             anchors.fill: parent
             hoverEnabled: true
-            onContainsMouseChanged: Ui.triggerHovered = containsMouse
         }
 
         // Counter badge, overlapping the icon's bottom right corner.

@@ -27,6 +27,15 @@ Singleton {
         if (player?.canTogglePlaying) player.togglePlaying();
     }
 
+    // Controls resolve the player at call time and check what it supports.
+    function previous() {
+        if (player?.canGoPrevious) player.previous();
+    }
+
+    function next() {
+        if (player?.canGoNext) player.next();
+    }
+
     function follow() {
         if (!playingPlayer) return;
         current = playingPlayer;

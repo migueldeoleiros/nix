@@ -19,7 +19,7 @@ Island {
     property bool active: false
 
     // A notification popup takes the same spot, so it wins.
-    shown: active && !Ui.panelOpen && Notifs.popup === null
+    shown: active && Ui.card === "" && Notifs.popup === null
     cardWidth: 300
     cardHeight: topInset + 44 + 12
 
