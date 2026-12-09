@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 // Artwork, title, artist and transport controls for the selected player.
 Item {
@@ -14,7 +15,14 @@ Item {
         height: 96
         radius: 12
         color: Config.palette.artworkSurface
-        clip: true
+
+        Rectangle {
+            id: artworkMask
+            anchors.fill: parent
+            radius: art.radius
+            visible: false
+            layer.enabled: true
+        }
 
         Image {
             id: image
@@ -23,6 +31,11 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             visible: status === Image.Ready
+            layer.enabled: visible
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: artworkMask
+            }
         }
 
         Text {
