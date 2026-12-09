@@ -7,6 +7,9 @@ Island {
     // Stays on the last card while the island slides away.
     property string kind: "panel"
     shown: Ui.card !== ""
+    // Only while pinned, so a click outside closes the panel.
+    grab: Ui.pinned
+    onGrabCleared: Ui.unpin()
     cardWidth: kind === "music" ? 440 : 780
     // Panel ends level with the calendar, with the same padding as its sides.
     cardHeight: kind === "music" ? topInset + 8 + 96 + 28 : topInset + 8 + calendar.implicitHeight + 28

@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 
 Singleton {
-    // Which hover card is open: "" (none), "panel" (calendar + notifications) or "music".
+    // Which card is open: "" (none), "panel" (calendar + notifications) or "music".
     property string card: ""
     readonly property bool panelOpen: card === "panel"
 
@@ -13,7 +13,16 @@ Singleton {
     property bool clockHovered: false
     property bool musicHovered: false
     property bool cardHovered: false
-    readonly property bool wantOpen: clockHovered || musicHovered || cardHovered
+
+    // Clicking the clock or bell pins the panel open until the next click on
+    // them, or a click outside.
+    property bool pinned: false
+
+    // Read the flags directly. A binding on them can still be stale when the
+    // change handlers below run.
+    function hovering() {
+        return clockHovered || musicHovered || cardHovered;
+    }
 
     function open(name) {
         closeDelay.stop();
@@ -21,7 +30,22 @@ Singleton {
     }
 
     function settle() {
-        if (!wantOpen) closeDelay.restart();
+        if (!pinned && !hovering()) closeDelay.restart();
+    }
+
+    function togglePin() {
+        if (pinned) {
+            unpin();
+        } else {
+            open("panel");
+            pinned = true;
+        }
+    }
+
+    function unpin() {
+        pinned = false;
+        closeDelay.stop();
+        card = "";
     }
 
     // Clears everything when the bar goes away, since this outlives it.
@@ -30,16 +54,23 @@ Singleton {
         clockHovered = false;
         musicHovered = false;
         cardHovered = false;
+        pinned = false;
         card = "";
     }
 
     onClockHoveredChanged: clockHovered ? open("panel") : settle()
-    onMusicHoveredChanged: musicHovered ? open("music") : settle()
+    onMusicHoveredChanged: {
+        if (musicHovered) {
+            if (!pinned) open("music");
+        } else {
+            settle();
+        }
+    }
     onCardHoveredChanged: cardHovered ? closeDelay.stop() : settle()
 
     Timer {
         id: closeDelay
         interval: 200
-        onTriggered: if (!Ui.wantOpen) Ui.card = ""
+        onTriggered: if (!Ui.pinned && !Ui.hovering()) Ui.card = ""
     }
 }

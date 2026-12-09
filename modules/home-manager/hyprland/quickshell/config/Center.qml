@@ -29,6 +29,7 @@ Row {
             anchors.fill: parent
             anchors.margins: -8
             hoverEnabled: true
+            onClicked: Ui.togglePin()
         }
     }
 
@@ -52,6 +53,7 @@ Row {
             id: bellArea
             anchors.fill: parent
             hoverEnabled: true
+            onClicked: Ui.togglePin()
         }
 
         // Counter badge, overlapping the icon's bottom right corner.
