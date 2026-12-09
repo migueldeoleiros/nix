@@ -10,6 +10,11 @@ PanelWindow {
     property bool shown: false
     property real cardWidth: 400
     property real cardHeight: 100
+    // The window fits the largest card, so the card can grow and shrink inside it.
+    property real maxWidth: cardWidth
+    property real maxHeight: cardHeight
+    // Animate size changes while open (switching between cards).
+    property bool morph: false
     readonly property int radius: 22
     // Concave fillet where the card joins the bar.
     readonly property int flare: 18
@@ -27,8 +32,8 @@ PanelWindow {
     anchors.top: true
     margins.top: 40
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: cardWidth + 2 * flare
-    implicitHeight: cardHeight
+    implicitWidth: maxWidth + 2 * flare
+    implicitHeight: maxHeight
     color: "transparent"
     visible: shown || card.y > -card.height
     mask: Region { item: card }
@@ -41,11 +46,20 @@ PanelWindow {
 
     Rectangle {
         id: card
-        x: win.flare
+        x: win.flare + (win.maxWidth - width) / 2
         width: win.cardWidth
         height: win.cardHeight
         radius: win.radius
         color: "black"
+
+        Behavior on width {
+            enabled: win.morph
+            NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+        }
+        Behavior on height {
+            enabled: win.morph
+            NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
+        }
         // The top corners tuck under the bar so the card looks attached to it.
         y: win.shown ? -win.radius : -height
 
@@ -61,7 +75,7 @@ PanelWindow {
     // Fillets are fixed to the bar's bottom edge (window y = 0). Each is clipped
     // to where the card's straight sides end, so it grows with the card and shrinks as it leaves.
     Item {
-        x: 0
+        x: card.x - win.flare
         width: win.flare
         height: win.sideEnd
         clip: true
@@ -86,7 +100,7 @@ PanelWindow {
     }
 
     Item {
-        x: win.flare + win.cardWidth
+        x: card.x + card.width
         width: win.flare
         height: win.sideEnd
         clip: true

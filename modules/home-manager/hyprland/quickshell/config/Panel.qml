@@ -10,13 +10,24 @@ Island {
     // Only while pinned, so a click outside closes the panel.
     grab: Ui.pinned
     onGrabCleared: Ui.unpin()
-    cardWidth: kind === "music" ? 440 : 780
     // Panel ends level with the calendar, with the same padding as its sides.
-    cardHeight: kind === "music" ? topInset + 8 + 96 + 28 : topInset + 8 + calendar.implicitHeight + 28
+    readonly property real panelHeight: topInset + 8 + calendar.implicitHeight + 28
+    readonly property real musicHeight: topInset + 8 + 96 + 28
+    cardWidth: kind === "music" ? 440 : 780
+    cardHeight: kind === "music" ? musicHeight : panelHeight
+    maxWidth: 780
+    maxHeight: Math.max(panelHeight, musicHeight)
 
+    // Going straight from one card to the other morphs the card. Opening or
+    // closing never animates the size.
+    property string previous: ""
     Connections {
         target: Ui
-        function onCardChanged() { if (Ui.card !== "") root.kind = Ui.card; }
+        function onCardChanged() {
+            root.morph = root.previous !== "" && Ui.card !== "";
+            root.previous = Ui.card;
+            if (Ui.card !== "") root.kind = Ui.card;
+        }
     }
 
     // The player went away while its card was open.
@@ -30,7 +41,9 @@ Island {
     }
 
     Item {
-        visible: root.kind === "panel"
+        opacity: root.kind === "panel" ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
 
         Calendar {
             id: calendar
@@ -57,7 +70,9 @@ Island {
     }
 
     MusicCard {
-        visible: root.kind === "music"
+        opacity: root.kind === "music" ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
         x: 28
         y: root.topInset + 8
         width: root.cardWidth - 56
