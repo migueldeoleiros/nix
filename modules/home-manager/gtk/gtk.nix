@@ -1,6 +1,26 @@
-{pkgs, config, lib, vars, osConfig ? {}, ...}:
+{pkgs, lib, vars, osConfig ? {}, ...}:
 
 let
+  gtk3ThemeName = "adw-gtk3-dark";
+  # Like Gradience, feed the same palette to libadwaita and its GTK3 port.
+  deepDark = let
+    background = "#0b0b0d";
+    surface = "#141418";
+    foreground = "#ffffff";
+  in {
+    window-bg-color = background;
+    window-fg-color = foreground;
+    view-bg-color = background;
+    view-fg-color = foreground;
+    headerbar-bg-color = surface;
+    headerbar-backdrop-color = surface;
+    sidebar-bg-color = surface;
+    sidebar-backdrop-color = surface;
+    secondary-sidebar-bg-color = surface;
+    secondary-sidebar-backdrop-color = surface;
+    card-bg-color = surface;
+    popover-bg-color = "#202024";
+  };
   iconThemeName = "Papirus-Grayscale";
   papirus = pkgs.papirus-icon-theme.override { color = "white"; };
   netbirdClient = lib.attrByPath [ "services" "netbird" "clients" "default" ] null osConfig;
@@ -47,7 +67,7 @@ in
     settings = {
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
-        gtk-theme = "Adwaita-dark";
+        gtk-theme = gtk3ThemeName;
         icon-theme = iconThemeName;
       };
     };
@@ -56,14 +76,17 @@ in
   gtk = {
     enable = true;
     theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
+      name = gtk3ThemeName;
+      package = pkgs.adw-gtk3;
     };
     iconTheme = {
       name = iconThemeName;
       package = iconThemePackage;
     };
     gtk3 = {
+      extraCss = lib.concatStringsSep "\n" (lib.mapAttrsToList
+        (name: color: "@define-color ${builtins.replaceStrings [ "-" ] [ "_" ] name} ${color};")
+        deepDark);
       extraConfig = {
         gtk-application-prefer-dark-theme = 1;
       };
@@ -76,7 +99,13 @@ in
       ];
     };
     gtk4 = {
-      theme = config.gtk.theme;
+      # Keep native libadwaita for GTK4 instead of importing the port's GTK4 CSS.
+      theme = null;
+      extraCss = ''
+        :root {
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: color: "  --${name}: ${color};") deepDark)}
+        }
+      '';
       extraConfig = {
         gtk-application-prefer-dark-theme = 1;
       };
