@@ -23,11 +23,6 @@ let
       beeper_exec="$(readlink -f "$0")"
 
       write_desktop_entry() {
-        icon="beeper"
-        if [ -e "$HOME/.local/share/icons/beeper.png" ]; then
-          icon="$HOME/.local/share/icons/beeper.png"
-        fi
-
         mkdir -p "$(dirname "$desktop_file")"
         printf '%s\n' \
           '[Desktop Entry]' \
@@ -40,7 +35,7 @@ let
           'MimeType=x-scheme-handler/beeper;' \
           'StartupWMClass=Beeper' \
           'StartupNotify=true' \
-          "Icon=$icon" \
+          'Icon=beeper' \
           > "$desktop_file"
       }
 
@@ -92,6 +87,7 @@ let
     comment = "Universal chat app";
     exec = "${beeper}/bin/beeper %U";
     terminal = false;
+    icon = "beeper";
     categories = [ "Network" "InstantMessaging" "Chat" ];
     startupWMClass = "Beeper";
   };

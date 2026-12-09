@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Vicinae Monochrome
+Comment=Monochrome launcher icons with standard fallback
+Inherits=hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=48
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=Applications

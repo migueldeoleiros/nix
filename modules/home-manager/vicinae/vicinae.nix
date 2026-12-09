@@ -36,12 +36,18 @@
       };
       pop_to_root_on_close= true;
       search_files_in_root= false;
+      providers = {
+        ai.enabled = false;
+        dictation.enabled = false;
+      };
       theme= {
         dark= {
           name= "deep-dark";
+          icon_theme = config.gtk.iconTheme.name;
         };
         light= {
           name= "deep-dark";
+          icon_theme = config.gtk.iconTheme.name;
         };
       };
       launcher_window= {
@@ -69,6 +75,7 @@
 
   xdg.dataFile."vicinae/themes/adwaita-dark.toml".source = ./themes/adwaita-dark.toml;
   xdg.dataFile."vicinae/themes/deep-dark.toml".source = ./themes/deep-dark.toml;
+  xdg.dataFile."icons/vicinae-monochrome".source = ./icons/vicinae-monochrome;
 
   systemd.user.services.vicinae.Service = {
     Environment = "PATH=%h/.local/bin:%h/programs/flutter/bin:%h/.cargo/bin:/run/wrappers/bin:%h/.local/share/flatpak/exports/bin:/var/lib/flatpak/exports/bin:%h/.nix-profile/bin:/nix/profile/bin:%h/.local/state/nix/profile/bin:/etc/profiles/per-user/${vars.user}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin";

@@ -6,15 +6,16 @@ description = "Darker Adwaita neutral surfaces"
 variant = "dark"
 inherits = "vicinae-dark"
 
+# Built-in command badges use Vicinae's accent palette, not the desktop icon theme.
 [colors.accents]
-blue = "#3584e4"
-cyan = "#2190a4"
-green = "#3a944a"
-magenta = "#d56199"
-orange = "#ed5b00"
-purple = "#9141ac"
-red = "#e62d42"
-yellow = "#c88800"
+blue = "#383838"
+cyan = "#383838"
+green = "#383838"
+magenta = "#383838"
+orange = "#383838"
+purple = "#383838"
+red = "#383838"
+yellow = "#383838"
 
 [colors.core]
 accent = "colors.accents.blue"

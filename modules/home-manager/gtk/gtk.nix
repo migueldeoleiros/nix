@@ -1,5 +1,25 @@
-{pkgs, config, lib, vars, ...}:
+{pkgs, config, lib, vars, osConfig ? {}, ...}:
 
+let
+  iconThemeName = "Papirus-Grayscale";
+  papirus = pkgs.papirus-icon-theme.override { color = "white"; };
+  netbirdClient = lib.attrByPath [ "services" "netbird" "clients" "default" ] null osConfig;
+  netbirdUi = lib.attrByPath [ "services" "netbird" "ui" "package" ] pkgs.netbird-ui osConfig;
+  netbirdIcon = "${netbirdUi}/share/icons/hicolor/256x256/apps/netbird.png";
+  iconThemePackage = pkgs.runCommand "papirus-grayscale-icons" {
+    nativeBuildInputs = [ pkgs.python3 pkgs.gtk3 pkgs.imagemagick ];
+  } ''
+    mkdir -p "$out/share/icons"
+    ln -s ${papirus}/share/icons/* "$out/share/icons/"
+    magick ${netbirdIcon} -colorspace Gray -colorspace sRGB netbird.png
+    python3 ${./grayscale-app-icons.py} \
+      ${papirus}/share/icons/Papirus "$out/share/icons/${iconThemeName}" netbird.png \
+      ${pkgs.overskride}/share/icons/hicolor/scalable/apps/io.github.kaii_lb.Overskride.svg \
+      ${pkgs.crosspipe}/share/icons/hicolor/scalable/apps/io.github.dp0sk.Crosspipe.svg \
+      ${pkgs.packet}/share/icons/hicolor/scalable/apps/io.github.nozwock.Packet.svg
+    gtk-update-icon-cache --force "$out/share/icons/${iconThemeName}"
+  '';
+in
 {
   home = {
     packages = with pkgs; [
@@ -28,6 +48,7 @@
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
         gtk-theme = "Adwaita-dark";
+        icon-theme = iconThemeName;
       };
     };
   };
@@ -39,8 +60,8 @@
       package = pkgs.gnome-themes-extra;
     };
     iconTheme = {
-      name = "Adwaita";
-      package = pkgs.adwaita-icon-theme;
+      name = iconThemeName;
+      package = iconThemePackage;
     };
     gtk3 = {
       extraConfig = {
@@ -62,6 +83,14 @@
     };
   };
 
+  # Keep the NixOS launcher and its wrapper arguments, but let icon themes resolve the icon.
+  xdg.dataFile."applications/netbird.desktop" = lib.mkIf (netbirdClient != null && netbirdClient.ui.enable) {
+    source = pkgs.runCommand "netbird-themed.desktop" {} ''
+      substitute ${netbirdClient.wrapper}/share/applications/netbird.desktop "$out" \
+        --replace-fail 'Icon=${netbirdIcon}' 'Icon=netbird'
+    '';
+  };
+
   xdg.configFile = {
     "Kvantum/kvantum.kvconfig".text = ''
       [General]
@@ -73,7 +102,7 @@
     "kdeglobals".text = builtins.readFile "${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors" + ''
 
       [Icons]
-      Theme=breeze-dark
+      Theme=${iconThemeName}
 
       [KDE]
       widgetStyle=kvantum
@@ -88,13 +117,13 @@
 
     qt5ctSettings.Appearance = {
       style = "kvantum";
-      icon_theme = "breeze-dark";
+      icon_theme = iconThemeName;
       standard_dialogs = "xdgdesktopportal";
     };
 
     qt6ctSettings.Appearance = {
       style = "kvantum";
-      icon_theme = "breeze-dark";
+      icon_theme = iconThemeName;
       standard_dialogs = "xdgdesktopportal";
     };
   };
