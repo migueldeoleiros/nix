@@ -25,9 +25,11 @@ Row {
                 source: modelData.icon
                 width: 20
                 height: 20
-                sourceSize: Qt.size(20, 20)
+                // Request a larger icon, then filter it down to the tray size.
+                sourceSize: Qt.size(width * 2, height * 2)
+                smooth: true
+                mipmap: true
 
-                // Grayscale keeps each icon's detail but drops its colors.
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     saturation: -1.0
