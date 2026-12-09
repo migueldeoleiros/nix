@@ -69,7 +69,7 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             text: osd.muted ? "󰖁" : osd.loudness < 0.34 ? "󰕿" : osd.loudness < 0.67 ? "󰖀" : "󰕾"
-            color: "white"
+            color: Config.palette.foreground
             font.family: "SauceCodePro Nerd Font"
             font.pixelSize: 20
         }
@@ -80,13 +80,13 @@ Island {
             width: osd.cardWidth - 48 - 22 - 14 - 14 - 38
             height: 4
             radius: 2
-            color: "#333333"
+            color: Config.palette.track
 
             Rectangle {
                 width: track.width * (osd.muted ? 0 : Math.min(1, osd.level))
                 height: parent.height
                 radius: 2
-                color: "white"
+                color: Config.palette.foreground
 
                 Behavior on width {
                     NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
@@ -99,7 +99,7 @@ Island {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignRight
             text: osd.muted ? "mute" : Math.round(osd.level * 100)
-            color: "white"
+            color: Config.palette.foreground
             font.family: "Roboto"
             font.pixelSize: 13
         }

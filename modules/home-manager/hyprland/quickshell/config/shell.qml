@@ -69,7 +69,7 @@ ShellRoot {
 
                 anchors { top: true; left: true; right: true }
                 implicitHeight: 40
-                color: "black"
+                color: Config.palette.background
 
                 Workspaces {
                     anchors.left: parent.left

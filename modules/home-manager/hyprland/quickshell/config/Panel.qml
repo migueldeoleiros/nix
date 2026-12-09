@@ -58,7 +58,7 @@ Island {
             y: root.topInset + 8
             width: 1
             height: calendar.implicitHeight
-            color: "#222222"
+            color: Config.palette.separator
         }
 
         NotifList {

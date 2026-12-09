@@ -5,7 +5,7 @@ import QtQuick.Shapes
 Item {
     id: root
     property int kind: 0
-    property color color: "white"
+    property color color: Config.palette.foreground
     property real size: 12
 
     implicitWidth: size

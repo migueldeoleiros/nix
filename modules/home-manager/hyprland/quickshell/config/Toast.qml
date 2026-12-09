@@ -26,7 +26,7 @@ Island {
         width: parent.width - 24
         height: col.implicitHeight + 28
         radius: 14
-        color: toast.critical ? "white" : "transparent"
+        color: toast.critical ? Config.palette.inverseSurface : "transparent"
 
         Column {
             id: col
@@ -38,7 +38,7 @@ Island {
             Text {
                 width: parent.width
                 text: toast.current?.appName ?? ""
-                color: toast.critical ? "#555555" : "#808080"
+                color: toast.critical ? Config.palette.inverseMuted : Config.palette.muted
                 font.family: "Roboto"
                 font.pixelSize: 11
                 elide: Text.ElideRight
@@ -46,7 +46,7 @@ Island {
             Text {
                 width: parent.width
                 text: toast.current?.summary ?? ""
-                color: toast.critical ? "black" : "white"
+                color: toast.critical ? Config.palette.inverseText : Config.palette.foreground
                 font.family: "Roboto"
                 font.pixelSize: 15
                 font.weight: Font.Medium
@@ -55,7 +55,7 @@ Island {
             Text {
                 width: parent.width
                 text: toast.current?.body ?? ""
-                color: toast.critical ? "#222222" : "#c0c0c0"
+                color: toast.critical ? Config.palette.inverseSecondary : Config.palette.secondary
                 font.family: "Roboto"
                 font.pixelSize: 13
                 maximumLineCount: 1
@@ -71,7 +71,7 @@ Island {
             width: 8
             height: 8
             radius: 4
-            color: toast.critical ? "black" : "white"
+            color: toast.critical ? Config.palette.inverseText : Config.palette.foreground
             visible: Notifs.unreadImportant
         }
     }

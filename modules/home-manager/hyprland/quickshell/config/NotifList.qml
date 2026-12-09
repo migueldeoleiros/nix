@@ -11,7 +11,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: "Notifications"
-            color: "white"
+            color: Config.palette.foreground
             font.family: "Roboto"
             font.pixelSize: 17
         }
@@ -29,7 +29,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Mute"
-                    color: Notifs.dnd ? "white" : "#808080"
+                    color: Notifs.dnd ? Config.palette.foreground : Config.palette.muted
                     font.family: "Roboto"
                     font.pixelSize: 13
                 }
@@ -39,7 +39,7 @@ Item {
                     width: 32
                     height: 18
                     radius: 9
-                    color: Notifs.dnd ? "white" : "#333333"
+                    color: Notifs.dnd ? Config.palette.inverseSurface : Config.palette.track
 
                     Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -49,7 +49,7 @@ Item {
                         width: 14
                         height: 14
                         radius: 7
-                        color: Notifs.dnd ? "black" : "white"
+                        color: Notifs.dnd ? Config.palette.inverseText : Config.palette.foreground
 
                         Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                         Behavior on color { ColorAnimation { duration: 150 } }
@@ -63,7 +63,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: Notifs.count > 0
                 text: "Clear"
-                color: clearHover.hovered ? "white" : "#808080"
+                color: clearHover.hovered ? Config.palette.foreground : Config.palette.muted
                 font.family: "Roboto"
                 font.pixelSize: 13
 
@@ -77,7 +77,7 @@ Item {
         anchors.centerIn: parent
         visible: Notifs.count === 0
         text: "Nothing new"
-        color: "#555555"
+        color: Config.palette.faint
         font.family: "Roboto"
         font.pixelSize: 14
     }
@@ -100,7 +100,7 @@ Item {
             width: ListView.view.width
             height: col.implicitHeight + 20
             radius: 12
-            color: critical ? "white" : "#151515"
+            color: critical ? Config.palette.inverseSurface : Config.palette.notificationSurface
 
             Column {
                 id: col
@@ -114,7 +114,7 @@ Item {
                 Text {
                     width: parent.width
                     text: item.modelData.appName
-                    color: item.critical ? "#555555" : "#808080"
+                    color: item.critical ? Config.palette.inverseMuted : Config.palette.muted
                     font.family: "Roboto"
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -122,7 +122,7 @@ Item {
                 Text {
                     width: parent.width
                     text: item.modelData.summary
-                    color: item.critical ? "black" : "white"
+                    color: item.critical ? Config.palette.inverseText : Config.palette.foreground
                     font.family: "Roboto"
                     font.pixelSize: 14
                     font.weight: Font.Medium
@@ -132,7 +132,7 @@ Item {
                     width: parent.width
                     visible: text !== ""
                     text: item.modelData.body
-                    color: item.critical ? "#222222" : "#c0c0c0"
+                    color: item.critical ? Config.palette.inverseSecondary : Config.palette.secondary
                     font.family: "Roboto"
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
@@ -146,7 +146,7 @@ Item {
                 anchors.right: parent.right
                 anchors.margins: 8
                 text: "✕"
-                color: item.critical ? (closeHover.hovered ? "black" : "#777777") : (closeHover.hovered ? "white" : "#666666")
+                color: item.critical ? (closeHover.hovered ? Config.palette.inverseText : Config.palette.inverseDismiss) : (closeHover.hovered ? Config.palette.foreground : Config.palette.dismiss)
                 font.pixelSize: 12
 
                 HoverHandler { id: closeHover }

@@ -58,7 +58,7 @@ Item {
                 anchors.centerIn: parent
                 visible: !root.showWave
                 text: "󰔛"
-                color: "white"
+                color: Config.palette.foreground
                 font.family: "SauceCodePro Nerd Font"
                 font.pixelSize: 16
             }
@@ -83,7 +83,7 @@ Item {
             height: root.height
             verticalAlignment: Text.AlignVCenter
             text: root.shownText
-            color: "white"
+            color: Config.palette.foreground
             font.family: "Roboto"
             font.pixelSize: 14
             elide: Text.ElideRight

@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 
-// A black card that slides down from under the bar, like a dynamic island.
+// A card that slides down from under the bar, like a dynamic island.
 PanelWindow {
     id: win
 
@@ -50,7 +50,7 @@ PanelWindow {
         width: win.cardWidth
         height: win.cardHeight
         radius: win.radius
-        color: "black"
+        color: Config.palette.background
 
         Behavior on width {
             enabled: win.morph
@@ -85,7 +85,7 @@ PanelWindow {
             height: win.flare
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                fillColor: "black"
+                fillColor: Config.palette.background
                 strokeWidth: -1
                 startX: win.flare; startY: 0
                 PathLine { x: 0; y: 0 }
@@ -110,7 +110,7 @@ PanelWindow {
             height: win.flare
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                fillColor: "black"
+                fillColor: Config.palette.background
                 strokeWidth: -1
                 startX: 0; startY: 0
                 PathLine { x: win.flare; y: 0 }

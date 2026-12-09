@@ -13,7 +13,7 @@ Item {
         width: 96
         height: 96
         radius: 12
-        color: "#1a1a1a"
+        color: Config.palette.artworkSurface
         clip: true
 
         Image {
@@ -29,7 +29,7 @@ Item {
             anchors.centerIn: parent
             visible: image.status !== Image.Ready
             text: "󰎆"
-            color: "#555555"
+            color: Config.palette.faint
             font.family: "SauceCodePro Nerd Font"
             font.pixelSize: 36
         }
@@ -46,7 +46,7 @@ Item {
             width: parent.width
             text: root.player?.trackTitle ?? ""
             active: root.active
-            color: "white"
+            color: Config.palette.foreground
             pixelSize: 17
             weight: Font.Medium
         }
@@ -55,7 +55,7 @@ Item {
             width: parent.width
             text: root.player?.trackArtist ?? ""
             active: root.active
-            color: "#a0a0a0"
+            color: Config.palette.artist
             pixelSize: 13
         }
 
@@ -74,7 +74,7 @@ Item {
                     required property var modelData
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.glyph
-                    color: modelData.can ? "white" : "#444444"
+                    color: modelData.can ? Config.palette.foreground : Config.palette.disabled
                     font.family: "SauceCodePro Nerd Font"
                     font.pixelSize: modelData.size
 
@@ -91,7 +91,7 @@ Item {
         id: loop
         property string text
         property bool active: false
-        property color color: "white"
+        property color color: Config.palette.foreground
         property int pixelSize: 14
         property int weight: Font.Normal
 

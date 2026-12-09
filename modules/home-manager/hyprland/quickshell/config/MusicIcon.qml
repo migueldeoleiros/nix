@@ -39,7 +39,7 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: "white"
+            strokeColor: Config.palette.foreground
             strokeWidth: 1.5
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap

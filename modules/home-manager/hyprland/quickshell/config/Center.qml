@@ -19,7 +19,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         // Day and weekday join the time only while no task or player is shown.
         text: Qt.formatDateTime(clock.date, activity.active ? "HH:mm" : "d ddd HH:mm")
-        color: "white"
+        color: Config.palette.foreground
         font.family: "Roboto"
         font.weight: Font.Normal
         font.pixelSize: 17
@@ -49,7 +49,7 @@ Row {
         // The gap to whatever is on its left.
         leftPadding: 18
         text: Notifs.dnd ? "󰂛" : "󰂚"
-        color: "white"
+        color: Config.palette.foreground
         font.family: "SauceCodePro Nerd Font"
         font.pixelSize: 18
 
@@ -71,13 +71,13 @@ Row {
             width: Math.max(14, badgeText.implicitWidth + 8)
             height: 14
             radius: 7
-            color: "white"
+            color: Config.palette.inverseSurface
 
             Text {
                 id: badgeText
                 anchors.centerIn: parent
                 text: Notifs.count
-                color: "black"
+                color: Config.palette.inverseText
                 font.family: "Roboto"
                 font.weight: Font.Medium
                 font.pixelSize: 10
@@ -91,7 +91,7 @@ Row {
             anchors.leftMargin: 3
             anchors.verticalCenter: parent.verticalCenter
             text: "!"
-            color: "white"
+            color: Config.palette.foreground
             font.family: "Roboto"
             font.weight: Font.Bold
             font.pixelSize: 15

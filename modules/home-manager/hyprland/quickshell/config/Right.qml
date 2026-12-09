@@ -61,7 +61,7 @@ Row {
         id: net
         anchors.verticalCenter: parent.verticalCenter
         property var info: null
-        color: "white"
+        color: Config.palette.foreground
         font.family: root.iconFont
         font.pixelSize: 18
         text: {
@@ -108,7 +108,7 @@ Row {
         readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
         // Cube root of PipeWire's linear amplitude, the scale wpctl uses.
         readonly property real vol: audio ? Math.cbrt(audio.volume) : 0
-        color: "white"
+        color: Config.palette.foreground
         font.family: root.iconFont
         font.pixelSize: 18
         text: !audio || audio.muted || vol <= 0 ? "󰖁" : vol < 0.34 ? "󰕿" : vol < 0.67 ? "󰖀" : "󰕾"
@@ -133,7 +133,7 @@ Row {
         property int capacity: -1
         property string status: ""
         visible: capacity >= 0
-        color: "white"
+        color: Config.palette.foreground
         font.family: root.iconFont
         font.pixelSize: 18
         text: {

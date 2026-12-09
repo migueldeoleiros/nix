@@ -37,7 +37,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDate(root.month, "MMMM yyyy")
-                color: "white"
+                color: Config.palette.foreground
                 font.family: "Roboto"
                 font.pixelSize: 17
             }
@@ -55,12 +55,12 @@ Item {
                         width: 28
                         height: 28
                         radius: 14
-                        color: hover.hovered ? "#262626" : "transparent"
+                        color: hover.hovered ? Config.palette.hoverSurface : "transparent"
 
                         Text {
                             anchors.centerIn: parent
                             text: parent.modelData.label
-                            color: "white"
+                            color: Config.palette.foreground
                             font.pixelSize: 18
                         }
                         HoverHandler { id: hover }
@@ -84,7 +84,7 @@ Item {
                     height: 22
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
-                    color: "#808080"
+                    color: Config.palette.muted
                     font.family: "Roboto"
                     font.pixelSize: 12
                 }
@@ -110,14 +110,14 @@ Item {
                         width: 30
                         height: 30
                         radius: 15
-                        color: "white"
+                        color: Config.palette.inverseSurface
                         visible: cell.today
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: cell.day.getDate()
-                        color: cell.today ? "black" : cell.inMonth ? "white" : "#555555"
+                        color: cell.today ? Config.palette.inverseText : cell.inMonth ? Config.palette.foreground : Config.palette.faint
                         font.family: "Roboto"
                         font.pixelSize: 14
                     }
