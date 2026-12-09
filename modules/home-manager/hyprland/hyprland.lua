@@ -134,6 +134,13 @@ hl.layer_rule({
     ignore_alpha = 0.2,
 })
 
+-- Quickshell animates these popups itself.
+hl.layer_rule({
+    name = "quickshell-island-no-animation",
+    match = { namespace = "^quickshell-island$" },
+    no_anim = true,
+})
+
 hl.curve("myBezier", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
 hl.animation({ leaf = "windows", enabled = true, speed = 7, bezier = "myBezier" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, bezier = "default", style = "popin 80%" })

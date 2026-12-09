@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 
 // A card that slides down from under the bar, like a dynamic island.
 PanelWindow {
@@ -29,6 +30,7 @@ PanelWindow {
 
     default property alias content: card.data
 
+    WlrLayershell.namespace: "quickshell-island"
     anchors.top: true
     margins.top: 40
     exclusionMode: ExclusionMode.Ignore
