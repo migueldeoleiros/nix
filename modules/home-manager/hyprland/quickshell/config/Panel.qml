@@ -3,11 +3,13 @@ import QtQuick
 // Calendar on the left, notification center on the right.
 Island {
     shown: Ui.panelOpen
-    grab: true
-    onGrabCleared: Ui.panelOpen = false
     cardWidth: 780
     // Ends level with the calendar, with the same padding as its sides.
     cardHeight: topInset + 8 + calendar.implicitHeight + 28
+
+    HoverHandler {
+        onHoveredChanged: Ui.panelHovered = hovered
+    }
 
     Calendar {
         id: calendar

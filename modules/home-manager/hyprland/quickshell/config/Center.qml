@@ -14,7 +14,8 @@ Row {
     Text {
         id: clockText
         anchors.verticalCenter: parent.verticalCenter
-        text: Qt.formatTime(clock.date, "HH:mm")
+        // Day and weekday join the time only while no task or player is shown.
+        text: Qt.formatDateTime(clock.date, activity.active ? "HH:mm" : "d ddd HH:mm")
         color: "white"
         font.family: "Roboto"
         font.weight: Font.Normal
@@ -23,7 +24,8 @@ Row {
         MouseArea {
             anchors.fill: parent
             anchors.margins: -8
-            onClicked: Ui.panelOpen = !Ui.panelOpen
+            hoverEnabled: true
+            onContainsMouseChanged: Ui.triggerHovered = containsMouse
         }
     }
 
@@ -45,7 +47,8 @@ Row {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: Ui.panelOpen = !Ui.panelOpen
+            hoverEnabled: true
+            onContainsMouseChanged: Ui.triggerHovered = containsMouse
         }
 
         // Counter badge, overlapping the icon's bottom right corner.
