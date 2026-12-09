@@ -45,7 +45,7 @@
       # Colors
       foreground = "#e0e0e0";
       background = "#0f0f0f";
-      background_opacity = "0.8";
+      background_opacity = "1.0";
       selection_foreground = "none";
       selection_background = "#4b4b4b";
 

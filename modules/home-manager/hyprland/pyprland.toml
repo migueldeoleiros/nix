@@ -2,18 +2,18 @@
     plugins = ["scratchpads"]
 
 [scratchpads.term]
-    animation = "fromRight"
+    animation = "fromBottom"
     command = "kitty --class kitty-scratchpad"
     class = "kitty-scratchpad"
-    size = "40% 75%"
+    size = "50% 45%"
     margin = 10
     lazy = true
 
 [scratchpads.music]
-    animation = "fromRight"
+    animation = "fromBottom"
     command = "tauon"
     match_by = "class"
     class = "tauonmb"
-    size = "40% 75%"
+    size = "50% 45%"
     margin = 10
     lazy = true

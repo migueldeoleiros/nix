@@ -49,6 +49,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
 end)
 
+local active_border = { colors = { "rgb(b9b9b9)", "rgb(e0e0e0)" }, angle = 45 }
+local inactive_border = "rgba(00000000)"
+
 hl.config({
     input = {
         kb_layout = KEYBOARD_LAYOUT,
@@ -65,10 +68,13 @@ hl.config({
     general = {
         gaps_in = 3,
         gaps_out = 5,
-        border_size = 1,
+        border_size = 2,
         col = {
-            active_border = { colors = { "rgb(b9b9b9)", "rgb(e0e0e0)" }, angle = 45 },
-            inactive_border = "rgb(2d2d2d)",
+            active_border = active_border,
+            inactive_border = inactive_border,
+            -- Pyprland scratchpads opt out of window grouping.
+            nogroup_border_active = active_border,
+            nogroup_border = inactive_border,
         },
         layout = "dwindle",
         allow_tearing = true,
@@ -80,7 +86,7 @@ hl.config({
     decoration = {
         rounding = 10,
         blur = {
-            enabled = true,
+            enabled = false,
             noise = 0.03,
             size = 8,
             passes = 2,

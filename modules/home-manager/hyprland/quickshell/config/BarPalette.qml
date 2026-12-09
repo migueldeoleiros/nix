@@ -26,7 +26,7 @@ Singleton {
 
     readonly property Colors monochromeLight: Colors {
         background: "#ffffff"
-        foreground: "#000000"
+        foreground: "#0f0f0f"
         notificationSurface: "#eaeaea"
         artworkSurface: "#e5e5e5"
         hoverSurface: "#d9d9d9"
@@ -43,7 +43,7 @@ Singleton {
     }
 
     readonly property Colors monochromeDark: Colors {
-        background: "#000000"
+        background: "#0f0f0f"
         foreground: "#ffffff"
         notificationSurface: "#151515"
         artworkSurface: "#1a1a1a"
