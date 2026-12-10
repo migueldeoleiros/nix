@@ -13,9 +13,9 @@ Island {
     // Panel ends level with the calendar, with the same padding as its sides.
     readonly property real panelHeight: topInset + 8 + calendar.implicitHeight + 28
     readonly property real musicHeight: topInset + 8 + 96 + 28
-    cardWidth: kind === "music" ? 440 : 780
+    cardWidth: kind === "music" ? 440 : Ui.panelWidth
     cardHeight: kind === "music" ? musicHeight : panelHeight
-    maxWidth: 780
+    maxWidth: Ui.panelWidth
     maxHeight: Math.max(panelHeight, musicHeight)
 
     // Going straight from one card to the other morphs the card. Opening or

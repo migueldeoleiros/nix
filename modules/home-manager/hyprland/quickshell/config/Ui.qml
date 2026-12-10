@@ -14,6 +14,9 @@ Singleton {
     property bool musicHovered: false
     property bool cardHovered: false
 
+    // Width of the panel card. The bar's hover area matches it.
+    readonly property real panelWidth: 780
+
     // Clicking the clock or bell pins the panel open until the next click on
     // them, or a click outside.
     property bool pinned: false
@@ -58,10 +61,14 @@ Singleton {
         card = "";
     }
 
-    onClockHoveredChanged: clockHovered ? open("panel") : settle()
+    // The clock hover area is wide and contains the music trigger, so both
+    // can be true at once. Music wins until the pointer leaves its trigger.
+    onClockHoveredChanged: clockHovered ? open(musicHovered && !pinned ? "music" : "panel") : settle()
     onMusicHoveredChanged: {
         if (musicHovered) {
             if (!pinned) open("music");
+        } else if (clockHovered) {
+            open("panel");
         } else {
             settle();
         }
