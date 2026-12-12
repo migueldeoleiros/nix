@@ -79,7 +79,8 @@ export function projectModels(ids, catalog) {
       id, name: `${model.name} (miguelllm)`, api: API,
       reasoning: model.reasoning, thinkingLevelMap: model.thinkingLevelMap,
       input: model.input, inputLimits: model.inputLimits,
-      contextWindow: Math.min(model.contextWindow, 200000), maxTokens: Math.min(model.maxTokens, 64000),
+      // Discovery supplies model IDs, not context limits. Keep the catalog window.
+      contextWindow: model.contextWindow, maxTokens: Math.min(model.maxTokens, 64000),
       compat,
       // Subscription/proxy billing is not the upstream API's token price.
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
