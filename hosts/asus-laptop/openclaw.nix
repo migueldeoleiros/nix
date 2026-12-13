@@ -12,6 +12,9 @@ let
   secrets = "${secretsRoot}/secrets";
 in
 {
+  # Keep the user manager (and the gateway) running without a login session.
+  users.users.${vars.user}.linger = true;
+
   # Parent is root-only for writes but traversable (0711) so the service user can
   # reach its own files. Secrets dir is readable but not writable by the service
   # user; files are 0600 owned by the service user. Created empty on purpose:
@@ -34,6 +37,10 @@ in
       home.username = vars.user;
       home.homeDirectory = home;
       home.stateVersion = "26.11";
+
+      # nix-openclaw defines the service but does not install it into the
+      # user manager's default target. This makes it start at boot under linger.
+      systemd.user.services.openclaw-gateway.Install.WantedBy = [ "default.target" ];
 
       programs.openclaw = {
         enable = true;
