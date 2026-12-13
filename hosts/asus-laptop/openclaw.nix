@@ -19,6 +19,7 @@ in
   systemd.tmpfiles.rules = [
     "d ${secretsRoot} 0711 root root -"
     "d ${secrets} 0750 root ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
   ];
 
   home-manager = {
@@ -41,6 +42,7 @@ in
         # Values are file paths, read by the gateway wrapper at start-up.
         # Empty/missing file makes startup fail instead of falling back.
         environment = {
+          OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
 
