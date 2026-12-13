@@ -20,6 +20,7 @@ in
     "d ${secretsRoot} 0711 root root -"
     "d ${secrets} 0750 root ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/telegram-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/inference-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
   ];
 
@@ -44,6 +45,7 @@ in
         # Empty/missing file makes startup fail instead of falling back.
         environment = {
           OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
+          CLIPROXYAPI_API_KEY = "${secrets}/inference-api-key";
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
 
@@ -64,6 +66,27 @@ in
             groups."*".requireMention = true;
           };
 
+          # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
+          # NPM host. See asustor/services/cliproxyapi.md.
+          # TODO(owner): confirm laptop resolves/reaches p.migueldeoleiros.com
+          # (host allows 192.168.1.0/24 only) and the client key is enrolled.
+          models.providers.cliproxyapi = {
+            baseUrl = "https://p.migueldeoleiros.com/v1";
+            api = "openai-completions";
+            apiKey = {
+              source = "env";
+              provider = "default";
+              id = "CLIPROXYAPI_API_KEY";
+            };
+            models = [
+              {
+                id = "claude-sonnet-5-5";
+                name = "Claude Sonnet 5.5 (CLIProxyAPI)";
+                input = [ "text" ];
+              }
+            ];
+          };
+          agents.defaults.model.primary = "cliproxyapi/claude-sonnet-5-5";
         };
       };
     };
