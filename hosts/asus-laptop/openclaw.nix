@@ -62,6 +62,8 @@ in
           OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
           BRAVE_API_KEY = "${secrets}/brave-api-key";
           CLIPROXYAPI_API_KEY = "${secrets}/inference-api-key";
+          MAIL_IMAP_USER = "${secrets}/purelymail-address";
+          MAIL_IMAP_PASSWORD = "${secrets}/purelymail-password";
           HA_MCP_URL = "${secrets}/ha-mcp-url";
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
