@@ -172,6 +172,31 @@ in
             prune = { idleHours = 1; maxAgeDays = 1; };
           };
 
+          # Explicit agent ownership: the main agent keeps Telegram through an
+          # explicit binding. mail_reader is a restricted, sandboxed reader used
+          # only by the IMAP trigger; it has no channel binding of its own.
+          agents.ownership = "explicit";
+          agents.entries = {
+            main = { };
+            mail_reader = {
+              workspace = "${stateDir}/workspace-mail-reader";
+              model = "cliproxyapi/claude-sonnet-5-5";
+              sandbox = {
+                mode = "all";
+                scope = "session";
+                workspaceAccess = "none";
+              };
+              tools = {
+                profile = "minimal";
+                allow = [ "session_status" ];
+                deny = [ "group:fs" "group:runtime" "group:web" "browser" "cron" "gateway" "nodes" ];
+              };
+            };
+          };
+          bindings = [
+            { agentId = "main"; match = { channel = "telegram"; accountId = "*"; }; }
+          ];
+
           # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
           # NPM host. See asustor/services/cliproxyapi.md.
           # TODO(owner): confirm laptop resolves/reaches p.migueldeoleiros.com
