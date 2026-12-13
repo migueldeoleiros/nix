@@ -57,6 +57,10 @@ in
     '')
   ];
 
+  # OpenClaw delegates cgroup controllers to agent exec; the user manager must
+  # hand down cpu/io/memory/pids (stock user@.service omits io).
+  systemd.services."user@".serviceConfig.Delegate = "cpu io memory pids";
+
   swapDevices = [
     {
       device = "/swapfile";
