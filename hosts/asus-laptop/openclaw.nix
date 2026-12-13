@@ -78,6 +78,10 @@ in
             groups."*".requireMention = true;
           };
 
+          # Brave is an external npm plugin (@openclaw/brave-plugin), not bundled;
+          # Nix mode forbids plugin install, so web_search stays off until packaged.
+          tools.web.search.enabled = false;
+
           # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
           # NPM host. See asustor/services/cliproxyapi.md.
           # TODO(owner): confirm laptop resolves/reaches p.migueldeoleiros.com
