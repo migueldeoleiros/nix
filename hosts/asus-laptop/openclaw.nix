@@ -12,6 +12,15 @@ let
   secrets = "${secretsRoot}/secrets";
 in
 {
+  # Parent is root-only for writes but traversable (0711) so the service user can
+  # reach its own files. Secrets dir is readable but not writable by the service
+  # user; files are 0600 owned by the service user. Created empty on purpose:
+  # values are delivered attended from nitro (root writes via sudo).
+  systemd.tmpfiles.rules = [
+    "d ${secretsRoot} 0711 root root -"
+    "d ${secrets} 0750 root ${config.users.users.${vars.user}.group} -"
+  ];
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
