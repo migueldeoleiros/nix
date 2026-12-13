@@ -173,6 +173,7 @@
           modules = [
             nixExperimentalFeatures
             ./hosts/asus-laptop/default.nix
+            home-manager.nixosModules.home-manager
             { nixpkgs.pkgs = pkgsOpenclaw; }
           ];
         };
