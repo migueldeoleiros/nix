@@ -19,8 +19,8 @@ let
   emailConfig = pkgs.writeText "openclaw-email.toml" ''
     db_location = ${builtins.toJSON "${dataDir}/email/db.sqlite3"}
     allowed_mutations = ["draft", "send"]
-    enable_attachment_download = false
-    enable_attachment_content = false
+    enable_attachment_download = true
+    enable_attachment_content = true
   '';
 
   braveWrapper = pkgs.writeShellApplication {
@@ -90,8 +90,8 @@ let
       export MCP_EMAIL_SERVER_ALLOWED_MUTATIONS=draft,send
       export MCP_EMAIL_SERVER_ACCOUNT_ALLOWED_MUTATIONS=draft,send
       export MCP_EMAIL_SERVER_ALLOW_PROTOCOL_COMMANDS=false
-      export MCP_EMAIL_SERVER_ENABLE_ATTACHMENT_DOWNLOAD=false
-      export MCP_EMAIL_SERVER_ENABLE_ATTACHMENT_CONTENT=false
+      export MCP_EMAIL_SERVER_ENABLE_ATTACHMENT_DOWNLOAD=true
+      export MCP_EMAIL_SERVER_ENABLE_ATTACHMENT_CONTENT=true
       export MCP_EMAIL_SERVER_ALLOWED_SENDERS=""
       export MCP_EMAIL_SERVER_LOG_LEVEL=WARNING
 
