@@ -179,7 +179,9 @@ in
           # only by the IMAP trigger; it has no channel binding of its own.
           agents.ownership = "explicit";
           agents.entries = {
-            main = { };
+            # Explicit ownership defaults an entry's workspace to <workspace>/<id>;
+            # pin main to the existing workspace so it keeps its files and memory.
+            main.workspace = "${stateDir}/workspace";
             mail_reader = {
               workspace = "${stateDir}/workspace-mail-reader";
               model = "cliproxyapi/claude-sonnet-5-5";
