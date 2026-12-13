@@ -31,6 +31,7 @@ in
     "f ${secrets}/purelymail-address 0600 ${vars.user} ${grp} -"
     "f ${secrets}/purelymail-allowed-recipients 0600 ${vars.user} ${grp} -"
     "f ${secrets}/purelymail-password 0600 ${vars.user} ${grp} -"
+    "f ${secrets}/ha-mcp-url 0600 ${vars.user} ${grp} -"
   ];
 
   home-manager = {
@@ -60,6 +61,7 @@ in
           OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
           BRAVE_API_KEY = "${secrets}/brave-api-key";
           CLIPROXYAPI_API_KEY = "${secrets}/inference-api-key";
+          HA_MCP_URL = "${secrets}/ha-mcp-url";
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
 
@@ -110,6 +112,16 @@ in
               enabled = true;
               connectionTimeoutMs = 60000;
               # Full server, same as Pi (no toolFilter).
+            };
+            # Home Assistant ha-mcp (Streamable HTTP, MCP OAuth, shared operator
+            # credentials, no toolFilter). URL embeds the webhook id, so it is read
+            # from a file at runtime via env substitution; never in repo/store.
+            ha = {
+              url = "\${HA_MCP_URL}";
+              transport = "streamable-http";
+              auth = "oauth";
+              enabled = true;
+              connectionTimeoutMs = 60000;
             };
           };
 
