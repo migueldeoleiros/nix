@@ -11,6 +11,7 @@ let
   secretsRoot = "/var/lib/openclaw-trial";
   secrets = "${secretsRoot}/secrets";
   mcp = import ./mcp/wrappers.nix { inherit pkgs; lib = pkgs.lib; inherit secrets; dataDir = stateDir; };
+  grp = config.users.users.${vars.user}.group;
 in
 {
   # Keep the user manager (and the gateway) running without a login session.
@@ -27,6 +28,9 @@ in
     "f ${secrets}/brave-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/inference-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/purelymail-address 0600 ${vars.user} ${grp} -"
+    "f ${secrets}/purelymail-allowed-recipients 0600 ${vars.user} ${grp} -"
+    "f ${secrets}/purelymail-password 0600 ${vars.user} ${grp} -"
   ];
 
   home-manager = {
@@ -99,6 +103,13 @@ in
               args = [ ];
               enabled = true;
               toolFilter.include = [ "brave_web_search" ];
+            };
+            email = {
+              command = mcp.emailCommand;
+              args = [ ];
+              enabled = true;
+              connectionTimeoutMs = 60000;
+              # Full server, same as Pi (no toolFilter).
             };
           };
 
