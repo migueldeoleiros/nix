@@ -49,6 +49,9 @@ in
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
 
+        # Chromium on the gateway PATH only.
+        runtimePackages = [ pkgs.chromium ];
+
         config = {
           gateway = {
             mode = "local";
@@ -56,6 +59,15 @@ in
             port = 18789;
             resources.profile = "lean";
             # token comes from OPENCLAW_GATEWAY_TOKEN (file above)
+          };
+
+          browser = {
+            enabled = true;
+            headless = true;
+            executablePath = "${pkgs.chromium}/bin/chromium";
+            # Explicit empty policy: default (strict) SSRF protection, no
+            # private-network allowance. Must stay {} / unset-dangerous flags.
+            ssrfPolicy = { };
           };
 
           channels.telegram = {
