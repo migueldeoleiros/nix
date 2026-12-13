@@ -42,6 +42,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Pinned for the asus-laptop OpenClaw trial (AGPL; Home Manager module + overlay).
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw/15e7e80e9c5527902fe1de6e54ed47b802c774a4";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs = inputs @ { self, nixpkgs, home-manager, ... }:
