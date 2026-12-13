@@ -75,6 +75,9 @@ in
     wants = [ "network-online.target" ];
     bindsTo = [ "asus-glances-guard.service" ];
     unitConfig.StartLimitIntervalSec = 0;
+    # Glances can exit 0 right after startup on this host; Restart=on-failure never
+    # fired for that, leaving HA without laptop CPU/RAM.
+    serviceConfig.Restart = lib.mkForce "always";
     serviceConfig.RestartSec = "5s";
   };
   };
