@@ -220,8 +220,11 @@ in
               allowedSenders = [ "\${MAIL_IMAP_USER}" "migueldeoleiros@gmail.com" ];
               senderAuth.min = "verified";
               agentId = "mail_reader";
-              # Announces the reader's summary on the agent's "last" route.
-              deliver = true;
+              # The plugin cannot target a chat: it announces on the reader's
+              # implicit "last" route, which OpenClaw refuses for isolated runs
+              # ("ambiguous across conversations"). Delivery stays off; summaries
+              # are kept in the reader's session transcripts.
+              deliver = false;
               includeBody = true;
               maxBytes = 8000;
               timeoutSeconds = 120;
