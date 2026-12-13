@@ -10,6 +10,7 @@ let
   stateDir = "${home}/.openclaw-trial"; # local disk, not NFS
   secretsRoot = "/var/lib/openclaw-trial";
   secrets = "${secretsRoot}/secrets";
+  stt = import ./stt { inherit pkgs; };
   mcp = import ./mcp/wrappers.nix { inherit pkgs; lib = pkgs.lib; inherit secrets; dataDir = stateDir; };
   grp = config.users.users.${vars.user}.group;
 in
@@ -97,6 +98,29 @@ in
           # Brave is an external npm plugin (@openclaw/brave-plugin), not bundled;
           # Nix mode forbids plugin install, so web_search stays off until packaged.
           tools.web.search.enabled = false;
+
+          # Local speech-to-text for voice notes: transcribe.cpp + parakeet-ultra
+          # Q8_0 (es/en auto-detect). Explicit model list means no auto-detected
+          # hosted audio provider is tried. See hosts/asus-laptop/stt/.
+          tools.media = {
+            models = [
+              {
+                type = "cli";
+                command = "${stt.openclaw-stt}/bin/openclaw-stt";
+                args = [ "{{AttachmentPath}}" ];
+                capabilities = [ "audio" ];
+                timeoutSeconds = 300;
+                maxBytes = 20971520;
+              }
+            ];
+            audio = {
+              enabled = true;
+              preferredModel = "cli:${stt.openclaw-stt}/bin/openclaw-stt";
+              echoTranscript = true;
+              timeoutSeconds = 300;
+              maxBytes = 20971520;
+            };
+          };
 
           # Stdio MCP servers (Nix-packaged, pinned; credentials from files).
           mcp.servers = {
