@@ -26,6 +26,7 @@ in
     ./nfs-client.nix
     ./media-firewall.nix
     ./glances.nix
+    ./openclaw.nix
     ./optical-iscsi.nix
     ../../modules/nixos/profiles/base-server.nix
   ];
