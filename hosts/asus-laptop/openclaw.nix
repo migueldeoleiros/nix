@@ -82,7 +82,7 @@ in
               {
                 id = "claude-sonnet-5-5";
                 name = "Claude Sonnet 5.5 (CLIProxyAPI)";
-                input = [ "text" ];
+                input = [ "text" "image" ];
               }
             ];
           };
