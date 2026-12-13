@@ -9,9 +9,9 @@ let
   checkAdminHash = ''
     adminHash=/var/lib/nixos-secrets/miguel-password-hash
     if ! test -f "$adminHash" ||
-       ! test "$(stat -c '%u:%g:%a' "$adminHash")" = 0:0:600 ||
-       ! test "$(grep -c '^' "$adminHash")" = 1 ||
-       ! grep -Eq '^[$](y|6)[$][^[:space:]]+$' "$adminHash"; then
+       ! test "$(${pkgs.coreutils}/bin/stat -c '%u:%g:%a' "$adminHash")" = 0:0:600 ||
+       ! test "$(${pkgs.gnugrep}/bin/grep -c '^' "$adminHash")" = 1 ||
+       ! ${pkgs.gnugrep}/bin/grep -Eq '^[$](y|6)[$][^[:space:]]+$' "$adminHash"; then
       echo "asus-laptop: admin password hash missing, invalid, or not root:root 0600" >&2
       exit 1
     fi
