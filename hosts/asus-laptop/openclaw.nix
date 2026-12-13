@@ -10,6 +10,7 @@ let
   stateDir = "${home}/.openclaw-trial"; # local disk, not NFS
   secretsRoot = "/var/lib/openclaw-trial";
   secrets = "${secretsRoot}/secrets";
+  mcp = import ./mcp/wrappers.nix { inherit pkgs; lib = pkgs.lib; inherit secrets; dataDir = stateDir; };
 in
 {
   # Keep the user manager (and the gateway) running without a login session.
@@ -23,6 +24,7 @@ in
     "d ${secretsRoot} 0711 root root -"
     "d ${secrets} 0750 root ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/telegram-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/brave-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/inference-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
   ];
@@ -52,6 +54,7 @@ in
         # Empty/missing file makes startup fail instead of falling back.
         environment = {
           OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
+          BRAVE_API_KEY = "${secrets}/brave-api-key";
           CLIPROXYAPI_API_KEY = "${secrets}/inference-api-key";
           CLAWHUB_DISABLE_TELEMETRY = "1";
         };
@@ -88,6 +91,16 @@ in
           # Brave is an external npm plugin (@openclaw/brave-plugin), not bundled;
           # Nix mode forbids plugin install, so web_search stays off until packaged.
           tools.web.search.enabled = false;
+
+          # Stdio MCP servers (Nix-packaged, pinned; credentials from files).
+          mcp.servers = {
+            brave = {
+              command = mcp.braveCommand;
+              args = [ ];
+              enabled = true;
+              toolFilter.include = [ "brave_web_search" ];
+            };
+          };
 
           # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
           # NPM host. See asustor/services/cliproxyapi.md.
