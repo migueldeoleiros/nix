@@ -67,7 +67,7 @@ in
         };
 
         # Chromium on the gateway PATH only.
-        runtimePackages = [ pkgs.chromium ];
+        runtimePackages = [ pkgs.chromium config.virtualisation.podman.package ];
 
         config = {
           gateway = {
