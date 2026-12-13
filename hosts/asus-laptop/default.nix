@@ -27,6 +27,7 @@ in
     ./media-firewall.nix
     ./glances.nix
     ./openclaw.nix
+    ./podman.nix
     ./optical-iscsi.nix
     ../../modules/nixos/profiles/base-server.nix
   ];
