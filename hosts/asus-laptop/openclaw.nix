@@ -19,6 +19,7 @@ in
   systemd.tmpfiles.rules = [
     "d ${secretsRoot} 0711 root root -"
     "d ${secrets} 0750 root ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/telegram-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
   ];
 
@@ -53,6 +54,14 @@ in
             port = 18789;
             resources.profile = "lean";
             # token comes from OPENCLAW_GATEWAY_TOKEN (file above)
+          };
+
+          channels.telegram = {
+            tokenFile = "${secrets}/telegram-token";
+            dmPolicy = "allowlist";
+            # Owner's numeric Telegram user ID (not a secret). Only this sender is accepted.
+            allowFrom = [ 52876310 ];
+            groups."*".requireMention = true;
           };
 
         };
