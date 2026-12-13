@@ -7,6 +7,9 @@
     enable = true;
     dockerCompat = false;
     dockerSocket.enable = false;
+    # No bridge networks: the sandbox uses `network none`, so do not touch the
+    # host firewall (keeps the media/Anki firewall rules unchanged).
+    dns.openFirewall = false;
   };
 
   # Subordinate uid/gid range for rootless user namespaces.
