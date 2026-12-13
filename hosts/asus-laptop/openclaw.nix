@@ -149,6 +149,29 @@ in
             };
           };
 
+          # Sandbox backend: rootless Podman (see podman.nix). Only agents that
+          # opt in with sandbox.mode are sandboxed; the main agent is unchanged.
+          # Image is loaded into miguel's podman store out of band (not built here).
+          # Concurrency 1: one agent run at a time, so at most one sandbox exists.
+          agents.defaults.maxConcurrent = 1;
+          agents.defaults.sandbox = {
+            mode = "off";
+            backend = "podman";
+            scope = "session";
+            workspaceAccess = "none";
+            docker = {
+              image = "openclaw-sandbox:trixie-slim";
+              network = "none";
+              readOnlyRoot = true;
+              capDrop = [ "ALL" ];
+              memory = "512m";
+              memorySwap = "512m";
+              cpus = 1;
+              pidsLimit = 128;
+            };
+            prune = { idleHours = 1; maxAgeDays = 1; };
+          };
+
           # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
           # NPM host. See asustor/services/cliproxyapi.md.
           # TODO(owner): confirm laptop resolves/reaches p.migueldeoleiros.com
