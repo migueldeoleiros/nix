@@ -86,6 +86,12 @@ in
     AllowSuspendThenHibernate = false;
   };
 
+  # Accept store paths signed by nitro (OpenClaw closure is not in public caches).
+  # Merges with the default cache.nixos.org key.
+  nix.settings.trusted-public-keys = [
+    "nitro-openclaw-1:cLyGy8DetkgghAYp8Vr62PGCrNTocL1MhqJcaKlmFs8="
+  ];
+
   # Install-time baseline; do not bump on upgrades.
   system.stateVersion = "26.11";
 }
