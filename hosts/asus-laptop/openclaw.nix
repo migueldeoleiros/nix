@@ -199,6 +199,33 @@ in
             { agentId = "main"; match = { channel = "telegram"; accountId = "*"; }; }
           ];
 
+          # IMAP trigger (bundled plugin): new mail in the agent mailbox wakes the
+          # sandboxed mail_reader, which only summarizes. The plugin has NO
+          # wildcard for allowedSenders (exact addresses or @domain only, checked
+          # in matchesImapSender), so "all senders" is not expressible. Allowed:
+          # the mailbox itself (self-test) and the owner's address. senderAuth.min
+          # stays at the default `verified` (aligned DMARC pass).
+          plugins.entries.imap = {
+            enabled = true;
+            config.accounts.agent = {
+              host = "imap.purelymail.com";
+              port = 993;
+              secure = true;
+              user = "\${MAIL_IMAP_USER}";
+              password = { source = "env"; provider = "default"; id = "MAIL_IMAP_PASSWORD"; };
+              mailbox = "INBOX";
+              watch = { mode = "auto"; pollSeconds = 60; };
+              allowedSenders = [ "\${MAIL_IMAP_USER}" "migueldeoleiros@gmail.com" ];
+              senderAuth.min = "verified";
+              agentId = "mail_reader";
+              # Announces the reader's summary on the agent's "last" route.
+              deliver = true;
+              includeBody = true;
+              maxBytes = 8000;
+              timeoutSeconds = 120;
+            };
+          };
+
           # CLIProxyAPI on the NAS (OpenAI-compatible), via the LAN-restricted
           # NPM host. See asustor/services/cliproxyapi.md.
           # TODO(owner): confirm laptop resolves/reaches p.migueldeoleiros.com
