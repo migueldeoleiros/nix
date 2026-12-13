@@ -94,6 +94,9 @@ in
             dmPolicy = "allowlist";
             # Owner's numeric Telegram user ID (not a secret). Only this sender is accepted.
             allowFrom = [ 52876310 ];
+            # Default outbound target for announcements (the IMAP reader has no
+            # chat route of its own). Outbound only; allowFrom still gates inbound.
+            defaultTo = "52876310";
             groups."*".requireMention = true;
           };
 
