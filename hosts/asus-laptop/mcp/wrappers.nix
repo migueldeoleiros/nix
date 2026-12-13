@@ -6,6 +6,16 @@ let
   brave = pkgs.callPackage ./brave-search-mcp-server.nix { };
   email = pkgs.callPackage ./mcp-email-server.nix { };
 
+  # Email MCP confinement (bubblewrap). Inside the sandbox only these exist:
+  # the read-only Nix store, resolver files, a private tmpfs HOME and /tmp, the
+  # email DB dir, an attachments download dir (rw, the server's default
+  # Downloads/mcp-email-server under HOME) and read-only "outbox" sources the
+  # agent may attach: workspace/outbox plus OpenClaw's inbound media folders.
+  # Secrets, the OpenClaw state DB and the rest of the home are not mounted.
+  mailDir = "${dataDir}/mail";
+  attachDir = "${mailDir}/Downloads/mcp-email-server";
+  outboxDir = "${dataDir}/workspace/outbox";
+
   emailConfig = pkgs.writeText "openclaw-email.toml" ''
     db_location = ${builtins.toJSON "${dataDir}/email/db.sqlite3"}
     allowed_mutations = ["draft", "send"]
@@ -85,10 +95,40 @@ let
       export MCP_EMAIL_SERVER_ALLOWED_SENDERS=""
       export MCP_EMAIL_SERVER_LOG_LEVEL=WARNING
 
-      mkdir -p ${dataDir}/email
-      chmod 700 ${dataDir}/email
-      cd ${dataDir}/email
-      exec ${email}/bin/mcp-email-server stdio
+      mkdir -p ${dataDir}/email ${attachDir} ${outboxDir}
+      chmod 700 ${dataDir}/email ${mailDir} ${attachDir} ${outboxDir}
+
+      # Only what the server needs survives into the sandbox. Everything else
+      # inherited from the gateway (tokens, API keys, ...) is dropped here,
+      # before bwrap, so no secret ever appears in bwrap's argv.
+      export HOME=${mailDir}
+      export PATH=${pkgs.coreutils}/bin
+      export SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+      export LANG=C.UTF-8
+      export PYTHONDONTWRITEBYTECODE=1
+      for v in $(compgen -e); do
+        case "$v" in
+          HOME|PATH|SSL_CERT_FILE|LANG|PYTHONDONTWRITEBYTECODE|MCP_EMAIL_SERVER_*) ;;
+          *) unset "$v" ;;
+        esac
+      done
+
+      exec ${pkgs.bubblewrap}/bin/bwrap \
+        --unshare-all --share-net --die-with-parent --new-session \
+        --cap-drop ALL \
+        --ro-bind /nix/store /nix/store \
+        --proc /proc --dev /dev --tmpfs /tmp \
+        --ro-bind-try /etc/resolv.conf /etc/resolv.conf \
+        --ro-bind-try /etc/hosts /etc/hosts \
+        --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf \
+        --tmpfs ${mailDir} \
+        --bind ${attachDir} ${attachDir} \
+        --bind ${dataDir}/email ${dataDir}/email \
+        --ro-bind-try ${outboxDir} ${outboxDir} \
+        --ro-bind-try ${dataDir}/media/inbound ${dataDir}/media/inbound \
+        --ro-bind-try ${dataDir}/workspace/media/inbound ${dataDir}/workspace/media/inbound \
+        --chdir ${dataDir}/email \
+        ${email}/bin/mcp-email-server stdio
     '';
   };
 in
