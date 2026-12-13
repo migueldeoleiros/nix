@@ -80,6 +80,9 @@
         ];
       };
 
+      # OpenClaw overlay is scoped to asus-laptop so other hosts' pkgs are unchanged.
+      pkgsOpenclaw = pkgs.extend inputs.nix-openclaw.overlays.default;
+
       vars = {
         user = "miguel";
         sshKeyFiles = [ ./keys/miguel.pub ];
@@ -170,7 +173,7 @@
           modules = [
             nixExperimentalFeatures
             ./hosts/asus-laptop/default.nix
-            { nixpkgs.pkgs = pkgs; }
+            { nixpkgs.pkgs = pkgsOpenclaw; }
           ];
         };
 
