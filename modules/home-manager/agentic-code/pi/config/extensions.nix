@@ -6,4 +6,5 @@
   commandAliases = true;
   subagents = true;
   inbox = true;
+  desktopNotify = true;
 }
