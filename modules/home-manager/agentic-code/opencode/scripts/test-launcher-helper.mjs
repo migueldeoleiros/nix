@@ -8,48 +8,16 @@ import { afterEach, beforeEach, test } from "node:test";
 const helper = new URL("../launcher-helper.mjs", import.meta.url);
 const parser = process.env.OPENCODE_TEST_JSONC_PARSER;
 assert.ok(parser, "Set OPENCODE_TEST_JSONC_PARSER to the launcher's jsonc-parser directory");
-let root, cli;
+let root;
 
 beforeEach(() => {
   mkdirSync("/tmp/opencode", { recursive: true });
   root = mkdtempSync("/tmp/opencode/test-launcher-helper-");
-  cli = join(root, "cli.json");
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 function run(...args) {
   return spawnSync(process.execPath, [helper.pathname, ...args], { encoding: "utf8" });
-}
-
-function plugins() {
-  const result = run("plugins", cli, parser);
-  assert.equal(result.status, 0, result.stderr);
-  return JSON.parse(result.stdout).plugins;
-}
-
-test("preserves default plugins and disables notifications", () => {
-  assert.deepEqual(plugins(), ["*", "-opencode.notifications"]);
-});
-
-test("JSONC directives and options retain order, including opt-outs", () => {
-  const directives = ["*", "-example-*", { package: "example", options: { enabled: true } }];
-  writeFileSync(cli, `// client-owned preferences\n{"plugins": ${JSON.stringify(directives)},}`);
-  assert.deepEqual(plugins(), [...directives, "-opencode.notifications"]);
-});
-
-test("an explicitly empty plugin list does not enable the default wildcard", () => {
-  writeFileSync(cli, '{"plugins": []}');
-  assert.deepEqual(plugins(), ["-opencode.notifications"]);
-});
-
-for (const invalid of ["{", "null", "[]", '{"plugins": "*"}']) {
-  test(`invalid config fails closed: ${invalid}`, () => {
-    writeFileSync(cli, invalid);
-    const result = run("plugins", cli, parser);
-    assert.equal(result.status, 1);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /OpenCode launcher:/);
-  });
 }
 
 test("standalone dispatch is unchanged", () => {

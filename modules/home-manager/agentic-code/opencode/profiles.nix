@@ -6,7 +6,7 @@ let
   commonCommands = [ "debug" "pr-review" "review" "tech-test-review" "verify" ];
   commonSkills = registry.common.skills;
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
-  commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" "@mohak34/opencode-notifier@1.0.0" ];
+  commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" ];
 in {
   merlin = {
     gitea = {
