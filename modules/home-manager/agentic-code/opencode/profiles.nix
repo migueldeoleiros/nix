@@ -7,7 +7,7 @@ let
   commonSkills = registry.common.skills;
   commonMcp = [ "engram" "codegraph" "context7" "brave_search" ];
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
-  commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" "@mohak34/opencode-notifier@1.0.0" ];
+  commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" ];
 in {
   merlin = {
     gitea = {
@@ -18,7 +18,7 @@ in {
     };
     managedConfig = builtins.fromJSON (builtins.readFile (builtins.fetchurl {
       url = "https://llm.merlinsoftware.es/.well-known/opencode/managed-v1.json";
-      sha256 = "0rrm8gshrisiy0s8v0w72cnf4kq5sas39p900015xic2ala39fis";
+      sha256 = "1yj7ra13z99li7jwsszr3bagvpgbrmym5jg9wk46vfn4kjnignw8";
     }));
     enabledAgents = commonAgents ++ [ "gitea-repo" ];
     commands = commonCommands;

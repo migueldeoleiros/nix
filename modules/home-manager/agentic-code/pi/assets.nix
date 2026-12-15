@@ -171,6 +171,17 @@ let
         force = true;
       };
     }
+    ++ lib.optional extensions.desktopNotify {
+      name = "pi-${profile}.extension.desktop-notify";
+      value = {
+        source = pkgs.writeText "desktop-notify.js" (builtins.replaceStrings
+          [ "@NOTIFY_SEND@" "@GDBUS@" ]
+          [ "${pkgs.libnotify}/bin/notify-send" "${lib.getBin pkgs.glib}/bin/gdbus" ]
+          (builtins.readFile ./extensions/desktop-notify.js));
+        target = "${root}/extensions/desktop-notify.js";
+        force = true;
+      };
+    }
     ++ lib.optional extensions.inbox {
       name = "pi-${profile}.extension.inbox";
       value = {

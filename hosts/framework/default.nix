@@ -22,6 +22,15 @@
   services.gnome.gnome-keyring.enable = true;
 
   services.netbird.enable = true;
+  services.tailscale = {
+    enable = true;
+    # Keep Tailscale routes out of the host routing table. Use `tailscale nc` for SSH.
+    interfaceName = "userspace-networking";
+    extraSetFlags = [
+      "--accept-dns=false"
+      "--accept-routes=false"
+    ];
+  };
   services.hardware.bolt.enable = true;
 
   system.stateVersion = "25.11";

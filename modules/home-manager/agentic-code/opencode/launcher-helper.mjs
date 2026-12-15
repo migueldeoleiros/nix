@@ -59,17 +59,6 @@ function readConfig(path, parserPath) {
   return config;
 }
 
-function plugins(path, parserPath) {
-  const config = readConfig(path, parserPath);
-  if (config.plugins !== undefined && !Array.isArray(config.plugins)) {
-    throw new Error(`Expected a plugins array in ${path}.`);
-  }
-  // Arrays replace rather than merge in OPENCODE_CLI_CONFIG_CONTENT. Preserve
-  // every existing directive/package; only supply the default when absent.
-  const directives = [...(config.plugins ?? ["*"]), "-opencode.notifications"];
-  return { plugins: directives };
-}
-
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -115,8 +104,7 @@ function providers(directory, parserPath) {
 
 try {
   const [mode, ...args] = process.argv.slice(2);
-  if (mode === "plugins") process.stdout.write(JSON.stringify(plugins(args[0], args[1])));
-  else if (mode === "providers") process.stdout.write(JSON.stringify(providers(args[0], args[1])));
+  if (mode === "providers") process.stdout.write(JSON.stringify(providers(args[0], args[1])));
   else if (mode === "standalone") process.stdout.write(String(standalone(args)));
   else throw new Error("Unknown OpenCode launcher helper mode.");
 } catch (error) {
