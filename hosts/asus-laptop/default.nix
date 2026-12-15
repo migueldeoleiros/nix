@@ -70,6 +70,9 @@ in
     }
   ];
 
+  # Keep using OpenSSH and its authorized keys over the tailnet.
+  services.tailscale.enable = true;
+
   # No docker group for the user (it bypasses sudo's password); use sudo docker.
   virtualisation.docker.enable = true;
   environment.systemPackages = [ pkgs.docker-compose ];
