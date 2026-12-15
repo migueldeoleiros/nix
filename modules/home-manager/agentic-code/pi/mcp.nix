@@ -2,6 +2,10 @@
 let
   cfg = config.miguel.pi;
   mcpConfig = import ./config/mcp.nix;
+  braveSearchCommand = import ../brave-search-mcp.nix {
+    inherit pkgs;
+    agentSecretsPackage = config.miguel.agentSecrets.package;
+  };
   render = source: keys: values: builtins.replaceStrings keys values source;
   engramPackage = pkgs.callPackage ../../../../pkgs/engram.nix { };
   engramMcp = profile: pkgs.writeShellApplication {
@@ -29,6 +33,11 @@ in {
     let profileMcpConfig = mcpConfig;
     in {
     mcpServers = profileMcpConfig // {
+      brave_search = {
+        command = braveSearchCommand;
+        description = "Search the public web with Brave Search";
+        exposure = "codemode";
+      };
       codegraph = profileMcpConfig.codegraph // { command = "${codegraphMcp}/bin/pi-codegraph-mcp"; };
       email = profileMcpConfig.email // { command = "${email.wrapper}/bin/opencode-email-mcp"; };
       engram = profileMcpConfig.engram // { command = "${engramMcp profile}/bin/pi-engram-${profile}-mcp"; };

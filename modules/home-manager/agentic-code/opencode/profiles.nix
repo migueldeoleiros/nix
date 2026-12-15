@@ -5,6 +5,7 @@ let
   commonAgents = registry.common.agents;
   commonCommands = [ "debug" "pr-review" "review" "tech-test-review" "verify" ];
   commonSkills = registry.common.skills;
+  commonMcp = [ "engram" "codegraph" "context7" "brave_search" ];
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
   commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" "@mohak34/opencode-notifier@1.0.0" ];
 in {
@@ -26,7 +27,7 @@ in {
       "gitea-release-changelog" "sonarqube-review"
     ];
     externalModels = true; # Agents inherit the managed default rather than custom model routes.
-    mcp = [ "gitea" "new-gitea" "sonarqube" "grafana" "trivy" "engram" "codegraph" "context7" ]
+    mcp = [ "gitea" "new-gitea" "sonarqube" "grafana" "trivy" ] ++ commonMcp
       ++ lib.optional hrMerlinContextEnabled "hr-merlin-context";
     plugins = commonPlugins;
   };
@@ -37,7 +38,7 @@ in {
     skills = commonSkills;
     # Explicit Copilot routes; corporate provider definitions still load at runtime.
     externalModels = false;
-    mcp = [ "engram" "codegraph" "context7" ];
+    mcp = commonMcp;
     plugins = commonPlugins;
     model = "github-copilot/gpt-6.1-sol";
     smallModel = "github-copilot/gpt-6-luna#low";

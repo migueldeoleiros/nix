@@ -38,6 +38,10 @@ let
   makeCodegraphProfile = import ./codegraph.nix { inherit pkgs lib; };
   context7 = import ./context7.nix;
   agentSecrets = config.miguel.agentSecrets.package;
+  braveSearchCommand = import ../brave-search-mcp.nix {
+    inherit pkgs;
+    agentSecretsPackage = agentSecrets;
+  };
   makeEmail = import ./email.nix {
     inherit config pkgs lib;
     agentSecretsPackage = agentSecrets;
@@ -196,6 +200,10 @@ let
       packages = [ codegraphProfiles.${profile}.codegraphPackage codegraphProfiles.${profile}.wrapper ];
     };
     context7 = { mcp = context7.mcp.context7; packages = [ ]; };
+    brave_search = {
+      mcp = { type = "local"; command = [ braveSearchCommand ]; };
+      packages = [ ];
+    };
     email = let email = makeEmail (profileFor profile).email; in {
       mcp = email.mcp;
       packages = [ email.wrapper ];
