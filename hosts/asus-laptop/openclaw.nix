@@ -29,6 +29,7 @@ in
     "f ${secrets}/brave-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/inference-api-key 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
     "f ${secrets}/gateway-token 0600 ${vars.user} ${config.users.users.${vars.user}.group} -"
+    "f ${secrets}/opencode-go-api-key 0600 ${vars.user} ${grp} -"
     "f ${secrets}/purelymail-address 0600 ${vars.user} ${grp} -"
     "f ${secrets}/purelymail-allowed-recipients 0600 ${vars.user} ${grp} -"
     "f ${secrets}/purelymail-password 0600 ${vars.user} ${grp} -"
@@ -62,6 +63,7 @@ in
           OPENCLAW_GATEWAY_TOKEN = "${secrets}/gateway-token";
           BRAVE_API_KEY = "${secrets}/brave-api-key";
           CLIPROXYAPI_API_KEY = "${secrets}/inference-api-key";
+          OPENCODE_API_KEY = "${secrets}/opencode-go-api-key";
           MAIL_IMAP_USER = "${secrets}/purelymail-address";
           MAIL_IMAP_PASSWORD = "${secrets}/purelymail-password";
           HA_MCP_URL = "${secrets}/ha-mcp-url";
@@ -69,6 +71,7 @@ in
         };
 
         # Chromium on the gateway PATH only.
+        runtimePlugins = [ "brave" ];
         runtimePackages = [ pkgs.chromium config.virtualisation.podman.package ];
 
         config = {
@@ -89,6 +92,8 @@ in
             ssrfPolicy = { };
           };
 
+          commands.ownerAllowFrom = [ "telegram:52876310" ];
+
           channels.telegram = {
             tokenFile = "${secrets}/telegram-token";
             dmPolicy = "allowlist";
@@ -97,9 +102,12 @@ in
             groups."*".requireMention = true;
           };
 
-          # Brave is an external npm plugin (@openclaw/brave-plugin), not bundled;
-          # Nix mode forbids plugin install, so web_search stays off until packaged.
-          tools.web.search.enabled = false;
+          # The pinned Nix runtime packages the official Brave plugin.
+          tools.web.search = {
+            enabled = true;
+            provider = "brave";
+          };
+          plugins.entries.brave.enabled = true;
 
           # Local speech-to-text for voice notes: transcribe.cpp + parakeet-ultra
           # Q8_0 (es/en auto-detect). Explicit model list means no auto-detected
@@ -251,7 +259,14 @@ in
               }
             ];
           };
-          agents.defaults.model.primary = "cliproxyapi/claude-sonnet-5-5";
+          # Use the existing vision-capable model with local PDF extraction.
+          plugins.entries.document-extract.enabled = true;
+          agents.defaults.pdfModel.primary = "cliproxyapi/claude-sonnet-5-5";
+
+          agents.defaults.model = {
+            primary = "cliproxyapi/claude-sonnet-5-5";
+            fallbacks = [ "opencode-go/glm-5.3" ];
+          };
         };
       };
     };
