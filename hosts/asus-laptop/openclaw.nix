@@ -186,6 +186,8 @@ in
           # explicit binding. mail_reader is a restricted, sandboxed reader used
           # only by the IMAP trigger; it has no channel binding of its own.
           agents.ownership = "explicit";
+          # Give managed background jobs such as Memory Dreaming an execution owner.
+          agents.defaults.systemAgent.agentId = "main";
           agents.entries = {
             # Explicit ownership defaults an entry's workspace to <workspace>/<id>;
             # pin main to the existing workspace so it keeps its files and memory.
