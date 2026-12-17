@@ -1,4 +1,4 @@
-{ config, inputs, pkgs, vars, ... }:
+{ config, inputs, lib, pkgs, vars, ... }:
 
 # OpenClaw trial (spec: asustor openclaw-trial). Build-only until approved.
 # Runs as a Home Manager systemd *user* service for `miguel` (not a dedicated
@@ -156,6 +156,13 @@ in
               auth = "oauth";
               enabled = true;
               connectionTimeoutMs = 60000;
+            };
+          } // lib.optionalAttrs config.services.org-kb-pilot.enable {
+            # Org knowledge-base pilot (see org-kb.nix). Thin adapter over the local API.
+            org_kb = {
+              command = config.services.org-kb-pilot.mcpCommand;
+              args = [ ];
+              enabled = true;
             };
           };
 

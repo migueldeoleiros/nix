@@ -27,10 +27,19 @@ in
     ./media-firewall.nix
     ./glances.nix
     ./openclaw.nix
+    ./org-kb.nix
+    ./org-kb.nix
     ./podman.nix
     ./optical-iscsi.nix
     ../../modules/nixos/profiles/base-server.nix
   ];
+
+  # Org knowledge-base API + MCP for OpenClaw, and Syncthing for the notes tree (see org-kb.nix).
+  # Starts only once /var/lib/org-kb-pilot/secrets/token has been filled in.
+  services.org-kb-pilot = {
+    enable = true;
+    archive = "20240707172055-archive.org";
+  };
 
   users.mutableUsers = false;
   users.users.root.hashedPassword = "!";
