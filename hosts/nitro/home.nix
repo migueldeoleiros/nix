@@ -24,12 +24,19 @@
       import ../../modules/home-manager/dev/rust ++
       import ../../modules/home-manager/dev/nodejs ++
       import ../../modules/home-manager/dev/java ++
+      import ../../modules/home-manager/org-kb ++
       import ../../modules/home-manager/agentic-code/pi ++
       import ../../modules/home-manager/agentic-code/workmux ++
       import ../../modules/home-manager/agentic-code/browser-hub
    );
 
   miguel.agentSecrets.enable = true;
+
+  # Local org-kb service over ~/notes (synced copy) for Pi / OpenCode. See pkgs/org-kb/README.md.
+  miguel.orgKb = {
+    enable = true;
+    archive = "20240707172055-archive.org";
+  };
 
   miguel.pi = {
     enabledProfiles = [ "personal" ];
