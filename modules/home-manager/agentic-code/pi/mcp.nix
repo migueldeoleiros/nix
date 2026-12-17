@@ -6,6 +6,7 @@ let
     inherit pkgs;
     agentSecretsPackage = config.miguel.agentSecrets.package;
   };
+  orgKb = config.miguel.orgKb or { enable = false; };
   render = source: keys: values: builtins.replaceStrings keys values source;
   engramPackage = pkgs.callPackage ../../../../pkgs/engram.nix { };
   engramMcp = profile: pkgs.writeShellApplication {
@@ -41,6 +42,13 @@ in {
       codegraph = profileMcpConfig.codegraph // { command = "${codegraphMcp}/bin/pi-codegraph-mcp"; };
       email = profileMcpConfig.email // { command = "${email.wrapper}/bin/opencode-email-mcp"; };
       engram = profileMcpConfig.engram // { command = "${engramMcp profile}/bin/pi-engram-${profile}-mcp"; };
+    } // lib.optionalAttrs orgKb.enable {
+      org_kb = {
+        command = orgKb.mcpCommand;
+        args = [ ];
+        description = "Org knowledge base: search/read notes, agenda, tasks and events, agent notes (local copy)";
+        exposure = "codemode";
+      };
     };
   };
 }

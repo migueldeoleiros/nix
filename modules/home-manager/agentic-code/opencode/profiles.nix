@@ -1,11 +1,11 @@
-{ lib, hrMerlinContextEnabled }:
+{ lib, hrMerlinContextEnabled, orgKbEnabled ? false }:
 
 let
   registry = import ../registry.nix;
   commonAgents = registry.common.agents;
   commonCommands = [ "debug" "pr-review" "review" "tech-test-review" "verify" ];
   commonSkills = registry.common.skills;
-  commonMcp = [ "engram" "codegraph" "context7" "brave_search" ];
+  commonMcp = [ "engram" "codegraph" "context7" "brave_search" ] ++ lib.optional orgKbEnabled "org_kb";
   # V1-only vibeguard is disabled; automatic secret redaction is unavailable.
   commonPlugins = [ "@tarquinen/opencode-dcp@3.2.0" ];
 in {

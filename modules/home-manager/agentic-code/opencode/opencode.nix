@@ -2,9 +2,11 @@
 
 let
   cfg = config.miguel.opencode;
+  orgKb = config.miguel.orgKb or { enable = false; };
   profiles = import ./profiles.nix {
     inherit lib;
     hrMerlinContextEnabled = cfg.hrMerlinContext.enable;
+    orgKbEnabled = orgKb.enable;
   };
   merlinOpenCode =
     let
@@ -204,6 +206,15 @@ let
       mcp = { type = "local"; command = [ braveSearchCommand ]; };
       packages = [ ];
     };
+    org_kb = {
+      mcp = {
+        type = "local";
+        command = [ orgKb.mcpCommand ];
+        disabled = false;
+        timeout = { startup = 60000; catalog = 60000; execution = 120000; };
+      };
+      packages = [ ];
+    };
     email = let email = makeEmail (profileFor profile).email; in {
       mcp = email.mcp;
       packages = [ email.wrapper ];
@@ -314,6 +325,19 @@ let
             ] ++ lib.optionals (lib.elem name [ "assistant" "build" "quick" ]) (
               map (tool: { action = "email_${tool}"; resource = "*"; effect = "ask"; })
                 [ "send_email" "forward_email" "save_draft" ]
+            );
+          }
+          // lib.optionalAttrs (lib.elem "org_kb" profileRoutes.mcp) {
+            # Reads for every agent; writes only for the user-facing primaries, and they ask first.
+            permissions = (agent.permissions or [ ]) ++ [
+              { action = "org_kb_*"; resource = "*"; effect = "deny"; }
+            ] ++ map (tool: { action = "org_kb_${tool}"; resource = "*"; effect = "allow"; }) [
+              "kb_status" "search_notes" "read_note" "list_agenda" "list_task_files"
+            ] ++ lib.optionals (lib.elem name [ "assistant" "build" "quick" ]) (
+              map (tool: { action = "org_kb_${tool}"; resource = "*"; effect = "ask"; }) [
+                "create_task" "create_event" "update_entry" "archive_entry" "refile_entry"
+                "create_ai_note" "update_ai_note"
+              ]
             );
           }
           // lib.optionalAttrs (route != null) { model = route.model; }
