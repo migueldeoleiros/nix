@@ -367,6 +367,8 @@ let
   };
   singleProfile = builtins.length cfg.enabledProfiles == 1;
   launcherName = profile: if singleProfile then "opencode" else "opencode-${profile}";
+  # Workmux handles session switching. Keep other TUI preferences writable.
+  cliConfigOverlay = lib.escapeShellArg (builtins.toJSON { tabs.mode = "off"; });
   opencodeLauncher = profile:
     let
       configDirectory = profileConfigDirectory profile;
@@ -374,8 +376,7 @@ let
       name = launcherName profile;
       text = ''
         unset OPENCODE_CONFIG OPENCODE_CONFIG_DIR OPENCODE_CONFIG_CONTENT OPENCODE_DB
-        # Like the server overlay, inherited client overlays belong to neither profile.
-        unset OPENCODE_CLI_CONFIG_CONTENT
+        export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigOverlay}
         export OPENCODE_CONFIG_DIR=${lib.escapeShellArg configDirectory}
         ${lib.optionalString (profile == "inditex") ''
           # Read corporate providers at launch, never during Nix evaluation.
@@ -402,7 +403,8 @@ let
       name = launcherName profile;
       runtimeInputs = [ pkgs.git ];
       text = ''
-        unset OPENCODE_CONFIG OPENCODE_CONFIG_CONTENT OPENCODE_CLI_CONFIG_CONTENT OPENCODE_DB
+        unset OPENCODE_CONFIG OPENCODE_CONFIG_CONTENT OPENCODE_DB
+        export OPENCODE_CLI_CONFIG_CONTENT=${cliConfigOverlay}
         export OPENCODE_CONFIG_DIR=${lib.escapeShellArg configDirectory}
         ${lib.optionalString cfg.hrMerlinContext.enable ''
           if [[ " ''${AGENT_CREDENTIALS_MISSING:-} " == *" OPENCODE_HR_TOKEN_FILE "* ]]; then
