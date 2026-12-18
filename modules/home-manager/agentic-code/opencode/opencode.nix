@@ -8,31 +8,6 @@ let
     hrMerlinContextEnabled = cfg.hrMerlinContext.enable;
     orgKbEnabled = orgKb.enable;
   };
-  merlinOpenCode =
-    let
-      upstream = inputs.opencode-merlin.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
-      # OpenCode 2.2.7 needs Bun >= 1.4.4 (builtin ws extensions/subprotocol);
-      # the followed nixpkgs pin ships 1.4.2. Drop once nixpkgs bun >= 1.4.4.
-      bun = pkgs.bun.overrideAttrs (old: {
-        version = "1.4.4";
-        __intentionallyOverridingVersion = true;
-        passthru = old.passthru // {
-          sources = old.passthru.sources // {
-            "x86_64-linux" = pkgs.fetchurl {
-              url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-x64-baseline.zip";
-              hash = "sha256-4ERutVmVdy65iUvrrppr42jZhai5Jx7hJEhvmUbu3XY=";
-            };
-          };
-        };
-      });
-    in upstream.override {
-      inherit bun;
-      node_modules = upstream.node_modules.override {
-        inherit bun;
-        # Differs from upstream's hash with our nixpkgs pin.
-        hash = "sha256-N/VSSutmwwP1S7P0miONCyIXGKBpv9lrIIW9u+4dqnk=";
-      };
-    };
   profileFor = profile:
     profiles.${profile} or (throw "OpenCode profile '${profile}' is missing from modules/home-manager/agentic-code/opencode/profiles.nix");
 
@@ -376,11 +351,15 @@ let
     [ nodejs opencodeCandidateId ]
     ++ lib.optional (!singleProfile && profile == "inditex") opencode
     ++ lib.concatMap (server: server.packages) (lib.attrValues (selectedServersFor profile));
-  # Reuse the pinned CLI's parser, but copy just this dependency-free package so
-  # launcher runtime references do not retain the entire upstream node_modules.
-  launcherJsoncParser = pkgs.runCommand "opencode-launcher-jsonc-parser" { } ''
+  # The launcher needs JSONC parsing independently of OpenCode's build dependencies.
+  launcherJsoncParser = pkgs.runCommand "opencode-launcher-jsonc-parser" {
+    src = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/jsonc-parser/-/jsonc-parser-3.3.1.tgz";
+      hash = "sha256-SgMVuGcedGO65698FCzfGemqe6Oes23C3zg7hkjjy8k=";
+    };
+  } ''
     mkdir -p "$out"
-    cp -RL ${pkgs.opencode.node_modules}/packages/cli/node_modules/jsonc-parser/. "$out/"
+    tar -xzf "$src" -C "$out" --strip-components=1
   '';
   withRuntimeCredentials = import ../agent-secrets/runtime-files.nix {
     inherit lib pkgs;
@@ -442,7 +421,7 @@ let
         if (( insert >= 0 )); then
           args=("''${args[@]:0:insert}" --standalone "''${args[@]:insert}")
         fi
-        exec ${merlinOpenCode}/bin/opencode "''${args[@]}"
+        exec ${pkgs.opencode}/bin/opencode "''${args[@]}"
       '';
     };
     in if profile != "merlin" then launcher

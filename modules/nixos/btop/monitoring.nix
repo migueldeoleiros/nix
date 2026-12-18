@@ -10,9 +10,7 @@ let
 
   gpuTools = [
     pkgs.rocmPackages.rocm-smi
-    pkgs.nvtopPackages.amd
-  ] ++ pkgs.lib.optionals hasNvidia [
-    pkgs.nvtopPackages.nvidia
+    pkgs.nvtop
   ];
 in
 

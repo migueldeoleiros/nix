@@ -41,11 +41,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619730,
-        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -133,11 +133,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       },
       "original": {
@@ -166,48 +166,6 @@
         "owner": "vicinaehq",
         "ref": "v0.8.1",
         "repo": "numen",
-        "type": "github"
-      }
-    },
-    "opencode-merlin": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794297162,
-        "narHash": "sha256-JPCR867ZoMbYNrCvAa3OnilsxVcktD3mHCGpR6o/nlw=",
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "fedc6f208aa2bd54c1019227214568083f6380ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "fedc6f208aa2bd54c1019227214568083f6380ad",
-        "type": "github"
-      }
-    },
-    "opencode-v2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794297162,
-        "narHash": "sha256-JPCR867ZoMbYNrCvAa3OnilsxVcktD3mHCGpR6o/nlw=",
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "fedc6f208aa2bd54c1019227214568083f6380ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anomalyco",
-        "repo": "opencode",
-        "rev": "fedc6f208aa2bd54c1019227214568083f6380ad",
         "type": "github"
       }
     },
@@ -242,8 +200,6 @@
         "home-manager": "home-manager",
         "nix-openclaw": "nix-openclaw",
         "nixpkgs": "nixpkgs_2",
-        "opencode-merlin": "opencode-merlin",
-        "opencode-v2": "opencode-v2",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
         "workmux": "workmux",
