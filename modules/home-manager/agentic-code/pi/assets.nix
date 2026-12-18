@@ -190,6 +190,14 @@ let
         force = true;
       };
     }
+    ++ lib.optional extensions.goal {
+      name = "pi-${profile}.extension.goal";
+      value = {
+        source = ./extensions/goal.js;
+        target = "${root}/extensions/goal.js";
+        force = true;
+      };
+    }
     ++ lib.optional extensions.primaryRole {
       name = "pi-${profile}.extension.primary-role";
       value = {
