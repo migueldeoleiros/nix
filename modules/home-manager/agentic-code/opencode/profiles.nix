@@ -18,7 +18,7 @@ in {
     };
     managedConfig = builtins.fromJSON (builtins.readFile (builtins.fetchurl {
       url = "https://llm.merlinsoftware.es/.well-known/opencode/managed-v1.json";
-      sha256 = "1yj7ra13z99li7jwsszr3bagvpgbrmym5jg9wk46vfn4kjnignw8";
+      sha256 = "0fv2ln5n4h4d43gqm189d3s6k4zyf8pxlavd00n2shmis6933dsw";
     }));
     enabledAgents = commonAgents ++ [ "gitea-repo" ];
     commands = commonCommands;
