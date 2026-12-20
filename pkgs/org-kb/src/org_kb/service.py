@@ -31,6 +31,8 @@ SAVED = "saved_on_server"
 SAVED_NOTE = ("Saved to the server's Org file. Not yet confirmed synced to the Emacs machines; "
               "Syncthing delivers it when they are online.")
 
+_WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
 
 class StaleError(Exception):
     def __init__(self, message: str, current: dict | None = None):
@@ -531,12 +533,17 @@ class Service:
             extra = [x for x in orgfile.clean_tags(tags) if x.lower() not in PROTECTED_TAGS]
             tg = [AI_TAG] + extra
             nid = str(uuid.uuid5(NS, op_id))
-            stamp = self.clock().strftime("%Y%m%d%H%M%S")
+            now = self.clock()  # single reading for filename and header dates
+            stamp = now.strftime("%Y%m%d%H%M%S")
+            # Emacs %u: inactive date-only timestamp (no time), as in the org-roam capture template.
+            day = f"[{now:%Y-%m-%d} {_WEEKDAYS[now.weekday()]}]"
             name, n = f"{stamp}-{slugify(t)}", 1
             while (self.vault.base / f"{name}.org").exists():
                 n += 1
                 name = f"{stamp}-{slugify(t)}-{n}"
-            content = f":PROPERTIES:\n:ID:       {nid}\n:END:\n#+title: {t}\n#+filetags: :{':'.join(tg)}:\n"
+            content = (f":PROPERTIES:\n:ID:       {nid}\n:END:\n#+title: {t}\n"
+                       f"#+date: {day}\n#+hugo_section: notes\n#+hugo_lastmod: {day}\n#+hugo_tags: noexport\n"
+                       f"#+filetags: :{':'.join(tg)}:\n")
             if body:
                 content += "\n" + body.rstrip("\n") + "\n"
             orgfile.parse(content)
