@@ -1,4 +1,4 @@
-# org-kb (pilot)
+# org-kb
 
 Org files stay authoritative. This service gives agents a narrow API (and a thin MCP
 adapter over it) to search and read shared notes, and to create and edit tasks, events and

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "org-kb"
 version = "0.1.0"
-description = "Org knowledge base API and MCP adapter (pilot)"
+description = "Org knowledge base API and MCP adapter"
 requires-python = ">=3.11"
 dependencies = ["fastapi", "uvicorn", "httpx", "mcp"]
 

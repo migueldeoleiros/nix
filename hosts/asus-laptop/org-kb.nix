@@ -1,14 +1,14 @@
 { config, lib, pkgs, vars, ... }:
 
-# Org knowledge-base pilot (spec: org-knowledge-base-pilot). DISABLED by default:
-# importing this module changes nothing until `services.org-kb-pilot.enable = true`.
+# Org knowledge base. DISABLED by default:
+# importing this module changes nothing until `services.org-kb.enable = true`.
 # One shared Org tree under dataDir/notes (everything the agents may read; the user's
-# `private/` tree is never placed on this host). Pilot data is synthetic. The service
+# `private/` tree is never placed on this host). The service
 # runs as its own user; OpenClaw (user `miguel`) can reach the API only through the
 # token, never the Org files. Permissions inside the tree are file tags (`tasks`, `ai`).
 
 let
-  cfg = config.services.org-kb-pilot;
+  cfg = config.services.org-kb;
   orgKb = pkgs.callPackage ../../pkgs/org-kb { };
   secretsDir = "${cfg.dataDir}/secrets";
   tokenFile = "${secretsDir}/token";
@@ -20,9 +20,9 @@ let
   '';
 in
 {
-  options.services.org-kb-pilot = {
-    enable = lib.mkEnableOption "the Org knowledge-base pilot API (synthetic data)";
-    dataDir = lib.mkOption { type = lib.types.path; default = "/var/lib/org-kb-pilot"; };
+  options.services.org-kb = {
+    enable = lib.mkEnableOption "the Org knowledge-base API";
+    dataDir = lib.mkOption { type = lib.types.path; default = "/var/lib/org-kb"; };
     port = lib.mkOption { type = lib.types.port; default = 8765; };
     inbox = lib.mkOption {
       type = lib.types.str;
@@ -73,8 +73,8 @@ in
       "f ${tokenFile} 0640 org-kb org-kb-clients -"
     ];
 
-    systemd.services.org-kb-pilot = {
-      description = "Org knowledge-base pilot API";
+    systemd.services.org-kb = {
+      description = "Org knowledge-base API";
       wantedBy = [ "multi-user.target" ];
       after = [ "systemd-tmpfiles-setup.service" ];
       unitConfig.ConditionFileNotEmpty = tokenFile;

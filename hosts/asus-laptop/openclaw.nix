@@ -157,10 +157,10 @@ in
               enabled = true;
               connectionTimeoutMs = 60000;
             };
-          } // lib.optionalAttrs config.services.org-kb-pilot.enable {
-            # Org knowledge-base pilot (see org-kb.nix). Thin adapter over the local API.
+          } // lib.optionalAttrs config.services.org-kb.enable {
+            # Org knowledge base (see org-kb.nix). Thin adapter over the local API.
             org_kb = {
-              command = config.services.org-kb-pilot.mcpCommand;
+              command = config.services.org-kb.mcpCommand;
               args = [ ];
               enabled = true;
             };

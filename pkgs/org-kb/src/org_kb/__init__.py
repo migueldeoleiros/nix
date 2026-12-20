@@ -1,1 +1,1 @@
-"""Org knowledge base service (pilot)."""
+"""Org knowledge base service."""
