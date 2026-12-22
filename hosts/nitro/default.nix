@@ -21,6 +21,19 @@
   services.gnome.gnome-keyring.enable = true;
   services.netbird.enable = true;
 
+  services.udev.packages = [
+    (pkgs.writeTextFile {
+      name = "keychron-nape-pro-udev-rules";
+      destination = "/lib/udev/rules.d/70-keychron-nape-pro.rules";
+      text = ''
+        # Keychron Launcher opens USB interface 02 through WebHID.
+        # For another device, use `udevadm info -q property -n /dev/hidrawN` and add a match for its vendor, product, and interface IDs.
+        SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", ATTRS{bInterfaceNumber}=="02", IMPORT{builtin}="usb_id"
+        SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ENV{ID_VENDOR_ID}=="3434", ENV{ID_MODEL_ID}=="0440", ENV{ID_USB_INTERFACE_NUM}=="02", TAG+="uaccess"
+      '';
+    })
+  ];
+
   services.openiscsi = {
     enable = true;
     name = "iqn.2026-12.md.miguel:nitro";
