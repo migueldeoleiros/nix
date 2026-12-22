@@ -175,7 +175,7 @@ hl.window_rule({
 hl.bind(mod .. " + Return", exec("kitty"))
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close())
 hl.bind(mod .. " + Escape", exec("bash " .. config_dir .. "/scripts/power_menu.sh"))
-hl.bind(mod .. " + F", exec("nautilus"))
+hl.bind(mod .. " + F", exec('nautilus --new-window "$HOME"'))
 hl.bind(mod .. " + W", exec("zen"))
 hl.bind(mod .. " + E", exec("emacsclient --create-frame"))
 hl.bind(mod .. " + F1", exec("bash " .. config_dir .. "/scripts/wallpaper_menu.sh"))
