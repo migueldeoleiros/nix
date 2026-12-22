@@ -48,7 +48,7 @@ in {
       build = { model = "github-copilot/claude-opus-5.5#low"; };
       plan = { model = "github-copilot/gpt-6.1-sol#medium"; };
       investigate = { model = "github-copilot/claude-haiku-5.5#low"; };
-      reviewer = { model = "github-copilot/claude-sonnet-5.5#medium"; };
+      reviewer = { model = "github-copilot/claude-sonnet-5.6#medium"; };
       verifier = { model = "github-copilot/gpt-5.6-terra#low"; };
       general = { model = "github-copilot/claude-haiku-5.5#low"; };
       # Keep delegated implementation on Sol so Sonnet reviews another model's work.

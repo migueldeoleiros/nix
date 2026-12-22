@@ -14,13 +14,13 @@ in {
     roleModels = {
       quick = { provider = "opencode"; modelId = "big-pickle"; thinkingLevel = "low"; };
       assistant = { provider = "openai-codex"; modelId = "gpt-6.2-sol"; thinkingLevel = "low"; };
-      build = { provider = "miguelllm"; modelId = "claude-sonnet-5-5"; thinkingLevel = "medium"; };
+      build = { provider = "miguelllm"; modelId = "claude-sonnet-5-6"; thinkingLevel = "medium"; };
       plan = { provider = "openai-codex"; modelId = "gpt-6.2-sol"; thinkingLevel = "low"; };
       investigate = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
       reviewer = { provider = "openai-codex"; modelId = "gpt-6.2-sol"; thinkingLevel = "low"; };
       verifier = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
-      general = { provider = "miguelllm"; modelId = "claude-sonnet-5-5"; thinkingLevel = "low"; };
-      worker = { provider = "miguelllm"; modelId = "claude-sonnet-5-5"; thinkingLevel = "low"; };
+      general = { provider = "miguelllm"; modelId = "claude-sonnet-5-6"; thinkingLevel = "low"; };
+      worker = { provider = "miguelllm"; modelId = "claude-sonnet-5-6"; thinkingLevel = "low"; };
       browser = { provider = "opencode-go"; modelId = "glm-5.3-flash"; thinkingLevel = "low"; };
     };
   };
@@ -33,7 +33,7 @@ in {
       build = { provider = "github-copilot"; modelId = "claude-opus-5.5"; thinkingLevel = "low"; };
       plan = { provider = "github-copilot"; modelId = "gpt-6.2-sol"; thinkingLevel = "medium"; };
       investigate = { provider = "github-copilot"; modelId = "claude-haiku-5.5"; thinkingLevel = "low"; };
-      reviewer = { provider = "github-copilot"; modelId = "claude-sonnet-5.5"; thinkingLevel = "medium"; };
+      reviewer = { provider = "github-copilot"; modelId = "claude-sonnet-5.6"; thinkingLevel = "medium"; };
       verifier = { provider = "github-copilot"; modelId = "gpt-5.6-terra"; thinkingLevel = "low"; };
       general = { provider = "github-copilot"; modelId = "claude-haiku-5.5"; thinkingLevel = "low"; };
       # Keep implementation on Sol and independent review on Sonnet.

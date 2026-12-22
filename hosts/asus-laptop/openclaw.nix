@@ -201,7 +201,7 @@ in
             main.workspace = "${stateDir}/workspace";
             mail_reader = {
               workspace = "${stateDir}/workspace-mail-reader";
-              model = "cliproxyapi/claude-sonnet-5-5";
+              model = "cliproxyapi/claude-sonnet-5-6";
               sandbox = {
                 mode = "all";
                 scope = "session";
@@ -262,18 +262,18 @@ in
             };
             models = [
               {
-                id = "claude-sonnet-5-5";
-                name = "Claude Sonnet 5.5 (CLIProxyAPI)";
+                id = "claude-sonnet-5-6";
+                name = "Claude Sonnet 5.6 (CLIProxyAPI)";
                 input = [ "text" "image" ];
               }
             ];
           };
           # Use the existing vision-capable model with local PDF extraction.
           plugins.entries.document-extract.enabled = true;
-          agents.defaults.pdfModel.primary = "cliproxyapi/claude-sonnet-5-5";
+          agents.defaults.pdfModel.primary = "cliproxyapi/claude-sonnet-5-6";
 
           agents.defaults.model = {
-            primary = "cliproxyapi/claude-sonnet-5-5";
+            primary = "cliproxyapi/claude-sonnet-5-6";
             fallbacks = [ "opencode-go/glm-5.3" ];
           };
         };
