@@ -59,18 +59,36 @@ export function catalogModels() {
   return catalog;
 }
 
-export function validateIds(ids) {
-  if (!Array.isArray(ids) || ids.length > 2000
-    || ids.some(id => typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/.test(id))) {
+// Entries are {id, claude?, contextWindow?, maxTokens?}. `claude` means the proxy's Anthropic-style list
+// advertised the model, which proves the transport and supplies limits. Nothing else is trusted.
+export function validateEntries(entries) {
+  if (!Array.isArray(entries) || entries.length > 2000
+    || entries.some(entry => typeof entry?.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/.test(entry.id))) {
     throw new Error("miguelllm: invalid model discovery response");
   }
-  return [...new Set(ids)];
+  const byId = new Map();
+  for (const entry of entries) {
+    if (byId.has(entry.id)) continue;
+    const clean = { id: entry.id };
+    if (entry.claude === true) clean.claude = true;
+    for (const key of ["contextWindow", "maxTokens"]) {
+      if (Number.isSafeInteger(entry[key]) && entry[key] > 0 && entry[key] <= 10_000_000) clean[key] = entry[key];
+    }
+    byId.set(entry.id, clean);
+  }
+  return [...byId.values()];
 }
 
-export function projectModels(ids, catalog) {
-  return validateIds(ids).flatMap(id => {
-    const model = catalog.get(id);
-    // An ID alone cannot tell us context limits, reasoning or transport. Do not invent metadata.
+const isClaudeId = id => id.startsWith("claude-");
+
+// Entries must already come from validateEntries (discovery and cache loading both do).
+export function projectModels(entries, catalog) {
+  return entries.flatMap(entry => {
+    const { id } = entry;
+    // Pi's catalog supplies capabilities. Without it, only proxy-advertised Claude models get conservative defaults.
+    const model = catalog.get(id) ?? (entry.claude && isClaudeId(id)
+      ? { name: id, api: "anthropic-messages", reasoning: false, input: ["text", "image"], contextWindow: 200000, maxTokens: 64000 }
+      : undefined);
     if (!model) return [];
     const compat = { ...model.compat };
     // Keep unverified mid-conversation extensions and 1M/cache-warming betas disabled.
@@ -79,8 +97,9 @@ export function projectModels(ids, catalog) {
       id, name: `${model.name} (miguelllm)`, api: API,
       reasoning: model.reasoning, thinkingLevelMap: model.thinkingLevelMap,
       input: model.input, inputLimits: model.inputLimits,
-      // Discovery supplies model IDs, not context limits. Keep the catalog window.
-      contextWindow: model.contextWindow, maxTokens: Math.min(model.maxTokens, 64000),
+      // Prefer limits advertised by the proxy over the catalog's upstream values.
+      contextWindow: entry.contextWindow ?? model.contextWindow,
+      maxTokens: Math.min(entry.maxTokens ?? model.maxTokens, 64000),
       compat,
       // Subscription/proxy billing is not the upstream API's token price.
       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -88,16 +107,20 @@ export function projectModels(ids, catalog) {
   });
 }
 
-export async function discoverIds(origin, key, signal, fetchImpl = globalThis.fetch) {
+export async function discoverModels(origin, key, signal, fetchImpl = globalThis.fetch) {
   try {
+    // CLIProxyAPI returns an Anthropic-style list (IDs plus limits) only when Anthropic-Version is sent.
+    // Today it lists the same models as the plain view. Non-Claude models would need a separate plain fetch.
     const response = await fetchImpl(`${origin}/v1/models`, {
-      headers: { Authorization: `Bearer ${key}` }, redirect: "error",
+      headers: { Authorization: `Bearer ${key}`, "Anthropic-Version": "2023-06-01" }, redirect: "error",
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error();
     const body = await response.json();
     if (!Array.isArray(body.data)) throw new Error();
-    return validateIds(body.data.map(model => model.id));
+    return validateEntries(body.data.map(model => (model?.max_input_tokens && model?.max_tokens
+      ? { id: model?.id, claude: true, contextWindow: model.max_input_tokens, maxTokens: model.max_tokens }
+      : { id: model?.id })));
   } catch {
     // Never include origin, headers, response bodies or underlying fetch errors.
     throw new Error("miguelllm: model discovery failed; check proxy/keyring connectivity");
@@ -112,33 +135,33 @@ export default async function (pi) {
   if (cachePath) {
     try {
       const data = JSON.parse(await readFile(cachePath, "utf8"));
-      if (data.version === 1 && Number.isFinite(data.fetchedAt) && data.fetchedAt <= Date.now()) {
-        cached = { ids: validateIds(data.ids), fetchedAt: data.fetchedAt };
+      if (data.version === 2 && Number.isFinite(data.fetchedAt) && data.fetchedAt <= Date.now()) {
+        cached = { models: validateEntries(data.models), fetchedAt: data.fetchedAt };
       }
     } catch { /* Missing/corrupt cache is not an authentication fallback. */ }
   }
   async function refresh({ allowNetwork = true, force = false, signal } = {}) {
     if (!allowNetwork || (!force && cached && Date.now() - cached.fetchedAt < TTL)) {
-      return projectModels(cached?.ids ?? [], catalog);
+      return projectModels(cached?.models ?? [], catalog);
     }
-    const ids = await discoverIds(getOrigin(), readSecret("miguelllm"), signal);
-    cached = { ids, fetchedAt: Date.now() };
+    const discovered = await discoverModels(getOrigin(), readSecret("miguelllm"), signal);
+    cached = { models: discovered, fetchedAt: Date.now() };
     if (cachePath) {
       const temporary = `${cachePath}.${randomUUID()}.tmp`;
       try {
-        // Persist only IDs/time, never the origin, credential or response payload.
-        await writeFile(temporary, JSON.stringify({ version: 1, ...cached }), { mode: 0o600, flag: "wx" });
+        // Persist only IDs, limits and time, never the origin, credential or response payload.
+        await writeFile(temporary, JSON.stringify({ version: 2, ...cached }), { mode: 0o600, flag: "wx" });
         await rename(temporary, cachePath);
       } catch { /* Discovery still works with an unwritable cache. */ }
       finally { await unlink(temporary).catch(() => {}); }
     }
-    return projectModels(ids, catalog);
+    return projectModels(discovered, catalog);
   }
   let models;
   try {
     models = await refresh({ allowNetwork: process.env.PI_OFFLINE !== "1" });
   } catch {
-    models = projectModels(cached?.ids ?? [], catalog);
+    models = projectModels(cached?.models ?? [], catalog);
     warning = "miguelllm: discovery unavailable; using cached models (if any). Unlock/check keyring and refresh.";
   }
   pi.registerProvider("miguelllm", {
@@ -146,13 +169,13 @@ export default async function (pi) {
     apiKey: "!@AGENT_SECRETS@ read --trim-eol miguelllm", authHeader: true,
     models, refreshModels: refresh,
     streamSimple: (model, context, options) => {
-      const native = catalog.get(model.id);
-      if (!native) throw new Error("miguelllm: model has no supported catalog transport");
+      const nativeApi = catalog.get(model.id)?.api ?? (isClaudeId(model.id) ? "anthropic-messages" : undefined);
+      if (!nativeApi) throw new Error("miguelllm: model has no supported catalog transport");
       const origin = getOrigin();
       const apis = { "anthropic-messages": anthropicMessagesApi, "openai-completions": openAICompletionsApi, "openai-responses": openAIResponsesApi };
-      return apis[native.api]().streamSimple(
-        { ...model, api: native.api, baseUrl: origin + (native.api === "anthropic-messages" ? "" : "/v1") }, context,
-        { ...options, fetch: proxyFetch(origin, ROUTES[native.api], options?.fetch) },
+      return apis[nativeApi]().streamSimple(
+        { ...model, api: nativeApi, baseUrl: origin + (nativeApi === "anthropic-messages" ? "" : "/v1") }, context,
+        { ...options, fetch: proxyFetch(origin, ROUTES[nativeApi], options?.fetch) },
       );
     },
   });
