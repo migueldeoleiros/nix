@@ -8,13 +8,7 @@
   };
   programs.vicinae = {
     enable = true;
-    package = inputs.vicinae.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-      # Vicinae uses GCC 15; keep Numen on the same libstdc++ ABI.
-      numen = inputs.vicinae.inputs.numen.packages.${pkgs.stdenv.hostPlatform.system}.numen.override {
-        stdenv = pkgs.gcc15Stdenv;
-        withRepl = false;
-      };
-    };
+    package = pkgs.vicinae;
     systemd = {
       enable = true;
       autoStart = true;
